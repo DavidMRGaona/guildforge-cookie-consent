@@ -227,10 +227,6 @@ watch(config, (current) => {
 // The answer depends on the configuration and the categories too, and the banner showing or hiding
 // moves `hasDecided()`. This runs on page visits as well, so it only reports a change, never a decision
 watch([config, categories, isVisible], notifyCookieConsentChanged);
-// A banner that appears after mounting (a new configuration asks again)
-watch(isVisible, (visible) => {
-    if (visible) announceBanner();
-});
 
 const positionClasses = computed(() => {
     if (!config.value) return '';

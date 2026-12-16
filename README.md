@@ -15,7 +15,7 @@ Gestión del consentimiento de cookies conforme al RGPD para GuildForge: banner 
 
 ## Requisitos
 
-- GuildForge core `^3.105.0`
+- GuildForge core `^3.106.0`
 - PHP >= 8.5, Laravel >= 13, Filament 5
 
 El core rechaza el módulo si no se cumplen (`module.json` → `requires`).
@@ -266,7 +266,7 @@ Los administradores tienen todos los permisos. La página **Banner de cookies** 
 
 ## Analítica de uso
 
-El módulo declara tres eventos de uso para la analítica del sitio (core ≥ 3.105.0). Solo llevan valores cerrados, tramos o sí/no: nunca el identificador del visitante, el hash de IP, el navegador, la cuenta ni los slugs de las categorías. Con la analítica apagada, o con «No rastrear», no se envía nada.
+El módulo declara tres eventos de uso para la analítica del sitio (core ≥ 3.106.0). Solo llevan valores cerrados, tramos o sí/no: nunca el identificador del visitante, el hash de IP, el navegador, la cuenta ni los slugs de las categorías. Con la analítica apagada, o con «No rastrear», no se envía nada.
 
 | Evento | Origen | Propiedades | Cuándo |
 |--------|--------|-------------|--------|
