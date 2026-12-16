@@ -170,8 +170,8 @@ final class ChoiceMadeUsageEventTest extends ModuleTestCase
         $this->save(['necessary' => true, 'analytics' => true], surface: 'banner');
         $this->save(['necessary' => true, 'analytics' => true], surface: 'preferences');
 
-        $this->usage->assertRecorded('cookie-consent.choice.made', ['surface' => 'banner']);
-        $this->usage->assertRecorded('cookie-consent.choice.made', ['surface' => 'preferences']);
+        $this->usage->assertRecorded('cookie-consent.choice.made', ['choice' => 'accept_all', 'categories_bucket' => '1', 'first' => true, 'surface' => 'banner']);
+        $this->usage->assertRecorded('cookie-consent.choice.made', ['choice' => 'accept_all', 'categories_bucket' => '1', 'first' => true, 'surface' => 'preferences']);
     }
 
     public function test_an_unknown_surface_is_other(): void
@@ -180,7 +180,7 @@ final class ChoiceMadeUsageEventTest extends ModuleTestCase
 
         $this->save(['necessary' => true], surface: 'somewhere-else');
 
-        $this->usage->assertRecorded('cookie-consent.choice.made', ['surface' => 'other']);
+        $this->usage->assertRecorded('cookie-consent.choice.made', ['choice' => 'reject_all', 'categories_bucket' => '0', 'first' => true, 'surface' => 'other']);
     }
 
     public function test_a_choice_that_is_refused_records_nothing(): void
@@ -209,7 +209,7 @@ final class ChoiceMadeUsageEventTest extends ModuleTestCase
             'surface' => 'preferences',
         ])->assertCreated();
 
-        $this->usage->assertRecorded('cookie-consent.choice.made', ['surface' => 'preferences']);
+        $this->usage->assertRecorded('cookie-consent.choice.made', ['choice' => 'accept_all', 'categories_bucket' => '1', 'first' => true, 'surface' => 'preferences']);
     }
 
     public function test_the_request_refuses_a_surface_outside_the_two_the_client_sends(): void
