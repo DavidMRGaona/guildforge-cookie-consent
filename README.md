@@ -15,7 +15,7 @@ Gestión del consentimiento de cookies conforme al RGPD para GuildForge: banner 
 
 ## Requisitos
 
-- GuildForge core `^3.77`
+- GuildForge core `^3.105.0`
 - PHP >= 8.5, Laravel >= 13, Filament 5
 
 El core rechaza el módulo si no se cumplen (`module.json` → `requires`).
@@ -263,6 +263,18 @@ Los administradores tienen todos los permisos. La página **Banner de cookies** 
 | `ConsentGranted` | Al registrar el primer consentimiento de un visitante |
 | `ConsentUpdated` | Al registrar un nuevo consentimiento de un visitante que ya tenía uno, aunque no cambie sus preferencias (por ejemplo, al rechazar categorías que había aceptado o al volver a consentir tras un cambio de configuración) |
 | `CookieConfigurationChanged` | Al crear o editar categorías y al crear, editar o eliminar cookies o scripts (sube la versión de configuración) |
+
+## Analítica de uso
+
+El módulo declara tres eventos de uso para la analítica del sitio (core ≥ 3.105.0). Solo llevan valores cerrados, tramos o sí/no: nunca el identificador del visitante, el hash de IP, el navegador, la cuenta ni los slugs de las categorías. Con la analítica apagada, o con «No rastrear», no se envía nada.
+
+| Evento | Origen | Propiedades | Cuándo |
+|--------|--------|-------------|--------|
+| `cookie-consent.choice.made` | Servidor | `choice`, `categories_bucket`, `first`, `surface` | Al guardar una elección, después de guardarla y de lanzar su evento de dominio. Una elección rechazada no cuenta |
+| `cookie-consent.preferences.opened` | Navegador | `via`: `banner`, `floating`, `link` o `anchor` | Al abrir la ventana de preferencias: botón del aviso, botón flotante, enlace a las preferencias o ancla `#preferencias-cookies` |
+| `cookie-consent.banner.shown` | Navegador | ninguna | Una vez por pestaña, cuando el aviso se muestra de verdad. Si el navegador no deja recordarlo (`sessionStorage`), no se envía |
+
+`choice` se calcula en el servidor con las categorías opcionales que el aviso ofrece (las no obligatorias): ninguna aceptada es `reject_all`, todas es `accept_all` y cualquier otra combinación es `custom`. Sin categorías opcionales, la elección es siempre `reject_all`. `categories_bucket` es el número de categorías opcionales aceptadas en tramos (`0`, `1`, `2-5`, `6-20`, `21+`) y `first` distingue la primera elección (`true`) de una modificación (`false`). `surface` dice dónde se eligió: `banner` (botones del aviso), `preferences` (ventana de preferencias) u `other`; el navegador lo envía en el campo opcional `surface` de `POST /consentimiento-cookies/consentir` y cualquier otro valor se cuenta como `other`.
 
 ## Categorías por defecto
 

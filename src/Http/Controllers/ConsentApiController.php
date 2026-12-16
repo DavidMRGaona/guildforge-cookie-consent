@@ -73,6 +73,7 @@ final class ConsentApiController extends Controller
             ipAddress: $request->ip() ?? '0.0.0.0',
             userAgent: $request->userAgent() ?? 'Unknown',
             userId: auth()->id() !== null ? (string) auth()->id() : null,
+            surface: $validated['surface'] ?? null,
         );
 
         try {

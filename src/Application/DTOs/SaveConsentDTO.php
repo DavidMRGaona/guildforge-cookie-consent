@@ -19,6 +19,8 @@ final readonly class SaveConsentDTO
         public string $ipAddress,
         public string $userAgent,
         public ?string $userId = null,
+        // Where the browser says the choice was made (`banner`, `preferences`); only for usage analytics
+        public ?string $surface = null,
     ) {}
 
     /**
@@ -34,6 +36,7 @@ final readonly class SaveConsentDTO
             ipAddress: $data['ip_address'],
             userAgent: $data['user_agent'],
             userId: $data['user_id'] ?? null,
+            surface: isset($data['surface']) && is_string($data['surface']) ? $data['surface'] : null,
         );
     }
 }

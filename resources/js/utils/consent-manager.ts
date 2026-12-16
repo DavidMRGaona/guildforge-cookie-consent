@@ -96,6 +96,9 @@ export function hasConsentFor(
     return (getStoredConsent() ?? lastAnswer)?.preferences?.[slug] === true;
 }
 
+/** Where a choice was made: the banner's own buttons, or the preferences window */
+export type ConsentSurface = 'banner' | 'preferences';
+
 /**
  * The server did not record the choice, so it was not applied either.
  */
@@ -115,7 +118,8 @@ export class ConsentNotSavedError extends Error {
  */
 export async function saveConsent(
     preferences: Record<string, boolean>,
-    configVersion: number
+    configVersion: number,
+    surface?: ConsentSurface
 ): Promise<StoredConsent> {
     const visitorId = getOrCreateVisitorId();
 
@@ -133,6 +137,8 @@ export async function saveConsent(
                 preferences,
                 config_version: configVersion,
                 consent_method: 'banner',
+                // Where the choice was made, only for the site's usage statistics
+                surface,
             }),
         });
     } catch (error) {

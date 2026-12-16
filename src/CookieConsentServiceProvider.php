@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\CookieConsent;
 
+use App\Application\Analytics\DTOs\UsageEventDefinitionDTO;
 use App\Application\Modules\DTOs\ModuleRouteDTO;
 use App\Application\Modules\DTOs\NavigationItemDTO;
 use App\Application\Modules\DTOs\PermissionDTO;
@@ -22,6 +23,7 @@ use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Event;
 use Inertia\Inertia;
 use Livewire\Livewire;
+use Modules\CookieConsent\Application\Analytics\CookieConsentUsageEvents;
 use Modules\CookieConsent\Application\DTOs\CategoryDTO;
 use Modules\CookieConsent\Application\Services\BannerConfigServiceInterface;
 use Modules\CookieConsent\Application\Services\ConsentModeServiceInterface;
@@ -70,6 +72,14 @@ final class CookieConsentServiceProvider extends ModuleServiceProvider
     public function providesCookieConsent(): bool
     {
         return true;
+    }
+
+    /**
+     * @return list<UsageEventDefinitionDTO>
+     */
+    public function registerUsageEvents(): array
+    {
+        return CookieConsentUsageEvents::definitions();
     }
 
     public function register(): void

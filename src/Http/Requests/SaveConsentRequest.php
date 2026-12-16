@@ -24,6 +24,7 @@ final class SaveConsentRequest extends FormRequest
             'preferences.*' => ['required', 'boolean'],
             'config_version' => ['required', 'integer', 'min:1'],
             'consent_method' => ['sometimes', 'string', 'in:banner,settings_page,api'],
+            'surface' => ['nullable', 'string', 'in:banner,preferences'],
         ];
     }
 
