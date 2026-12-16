@@ -4,15 +4,20 @@ declare(strict_types=1);
 
 namespace Modules\CookieConsent\Infrastructure\Services;
 
+use App\Application\Analytics\Services\UsagePublisherInterface;
 use App\Application\Services\SettingsServiceInterface;
 use App\Application\Services\TimezoneServiceInterface;
 use App\Domain\ValueObjects\UserId;
 use Carbon\CarbonImmutable;
+use Illuminate\Contracts\Container\Container;
+use Illuminate\Support\Facades\Log;
+use Modules\CookieConsent\Application\Analytics\CookieConsentUsageEvents;
 use Modules\CookieConsent\Application\DTOs\CategoryDTO;
 use Modules\CookieConsent\Application\DTOs\ConsentDTO;
 use Modules\CookieConsent\Application\DTOs\CookieDTO;
 use Modules\CookieConsent\Application\DTOs\SaveConsentDTO;
 use Modules\CookieConsent\Application\Services\ConsentServiceInterface;
+use Modules\CookieConsent\Application\Services\VisibleCategoriesServiceInterface;
 use Modules\CookieConsent\Domain\Entities\CookieCategory;
 use Modules\CookieConsent\Domain\Entities\CookieConsent;
 use Modules\CookieConsent\Domain\Events\ConsentGranted;
@@ -38,6 +43,8 @@ final readonly class ConsentService implements ConsentServiceInterface
         private CookieScriptRepositoryInterface $scriptRepository,
         private SettingsServiceInterface $settingsService,
         private TimezoneServiceInterface $timezone,
+        private Container $container,
+        private UsagePublisherInterface $usage,
     ) {}
 
     /**
@@ -108,6 +115,8 @@ final readonly class ConsentService implements ConsentServiceInterface
             event(new ConsentGranted($consent));
         }
 
+        $this->recordChoice($dto, ! $existingConsent instanceof CookieConsent);
+
         return ConsentDTO::fromEntity($consent);
     }
 
@@ -147,5 +156,36 @@ final readonly class ConsentService implements ConsentServiceInterface
     {
         $currentVersion = $this->getConfigVersion();
         $this->settingsService->set(self::SETTINGS_VERSION_KEY, (string) ($currentVersion + 1));
+    }
+
+    /**
+     * Tells the usage analytics what was chosen: only closed values and a count, never the
+     * visitor, the address, the browser, the account or which categories.
+     */
+    private function recordChoice(SaveConsentDTO $dto, bool $first): void
+    {
+        // Analytics must never cost a consent that is already saved: a retry would write a duplicate
+        try {
+            // The categories the banner offered: one it never asked about is not part of the choice
+            // Resolved here, not injected: it is built over this service, so asking for it in the constructor loops
+            $offered = $this->container->make(VisibleCategoriesServiceInterface::class)->getVisibleCategories();
+            $optional = array_filter(
+                $offered,
+                static fn (CategoryDTO $category): bool => ! $category->isRequired,
+            );
+            $accepted = count(array_filter(
+                $optional,
+                static fn (CategoryDTO $category): bool => ($dto->preferences[$category->slug] ?? false) === true,
+            ));
+
+            $this->usage->record(CookieConsentUsageEvents::CHOICE_MADE, [
+                'choice' => CookieConsentUsageEvents::choice(count($optional), $accepted),
+                'categories_bucket' => $accepted,
+                'first' => $first,
+                'surface' => CookieConsentUsageEvents::surface($dto->surface),
+            ]);
+        } catch (\Throwable $e) {
+            Log::warning('Could not record the cookie choice usage event.', ['exception' => $e::class]);
+        }
     }
 }

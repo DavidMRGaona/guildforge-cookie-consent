@@ -6,6 +6,7 @@ import {
     notifyCookieConsentDecided,
     registerCookieConsentProvider,
 } from '@/contracts/cookieConsent';
+import { trackUsage } from '@/utils/analytics';
 import { bannerColorScheme } from '../utils/banner-theme';
 import type { CookieCategory, BannerConfig, StoredConsent } from '../types/cookie-consent';
 import { choiceNeedsReload } from '../utils/choice-effects';
@@ -15,6 +16,7 @@ import {
     needsConsent,
     saveConsent,
     updateConsentMode,
+    type ConsentSurface,
 } from '../utils/consent-manager';
 import { consentModeUpdate } from '../utils/consent-mode';
 import { deleteCookiesOfRejected } from '../utils/cookie-cleanup';
@@ -80,6 +82,10 @@ const props = withDefaults(defineProps<Props>(), {
     }),
 });
 
+type PreferencesVia = 'banner' | 'floating' | 'link' | 'anchor';
+
+const BANNER_SHOWN_KEY = 'cookie-consent.banner-shown';
+
 const isVisible = ref(false);
 // The last answer saved from this page, in memory: when the browser cannot keep it (storage
 // blocked or full), a later visit uses it instead of asking again
@@ -130,7 +136,24 @@ function openPreferencesFromLink(event: MouseEvent): void {
 
     event.preventDefault();
     event.stopPropagation();
-    openSettings();
+    openSettings('link');
+}
+
+/**
+ * Tells the site's usage statistics the banner was shown, once per browser tab. When the tab
+ * cannot remember it (storage blocked), nothing is sent: better one missing than a count per page.
+ */
+function announceBanner(): void {
+    if (!isVisible.value || !config.value) return;
+
+    try {
+        if (sessionStorage.getItem(BANNER_SHOWN_KEY) !== null) return;
+        sessionStorage.setItem(BANNER_SHOWN_KEY, '1');
+    } catch {
+        return;
+    }
+
+    trackUsage('cookie-consent.banner.shown');
 }
 
 onMounted(() => {
@@ -152,8 +175,10 @@ onMounted(() => {
             '',
             window.location.pathname + window.location.search
         );
-        openSettings();
+        openSettings('anchor');
     }
+
+    announceBanner();
 });
 
 onBeforeUnmount(() => {
@@ -322,13 +347,16 @@ const secondaryButtonStyles = computed(() => {
  * Store the visitor's choice and apply it to this page. Returns whether it was saved: when
  * it was not, nothing changes and the visitor is told so.
  */
-async function applyChoice(preferences: Record<string, boolean>): Promise<boolean> {
+async function applyChoice(
+    preferences: Record<string, boolean>,
+    surface: ConsentSurface
+): Promise<boolean> {
     const current = config.value;
     if (!current || saving.value) return false;
 
     saving.value = true;
     try {
-        lastAnswer = await saveConsent(preferences, current.configVersion);
+        lastAnswer = await saveConsent(preferences, current.configVersion, surface);
     } catch {
         saveError.value = current.texts.saveError;
 
@@ -377,7 +405,7 @@ async function acceptAll(): Promise<void> {
         preferences[category.slug] = true;
     }
 
-    await applyChoice(preferences);
+    await applyChoice(preferences, 'banner');
 }
 
 async function rejectAll(): Promise<void> {
@@ -387,10 +415,11 @@ async function rejectAll(): Promise<void> {
         preferences[category.slug] = category.isRequired;
     }
 
-    await applyChoice(preferences);
+    await applyChoice(preferences, 'banner');
 }
 
-function openSettings(): void {
+function openSettings(via: PreferencesVia): void {
+    trackUsage('cookie-consent.preferences.opened', { via });
     saveError.value = null;
     showSettingsModal.value = true;
 }
@@ -402,7 +431,7 @@ function closeSettings(): void {
 
 async function handleSaveSettings(preferences: Record<string, boolean>): Promise<void> {
     // Not saved: the window stays open with the message, so the visitor can try again
-    if (await applyChoice(preferences)) {
+    if (await applyChoice(preferences, 'preferences')) {
         showSettingsModal.value = false;
     }
 }
@@ -461,7 +490,7 @@ async function handleSaveSettings(preferences: Record<string, boolean>): Promise
                                     type="button"
                                     :class="secondaryButtonClasses"
                                     :style="secondaryButtonStyles"
-                                    @click="openSettings"
+                                    @click="openSettings('banner')"
                                 >
                                     {{ config.texts.settings }}
                                 </button>
@@ -501,7 +530,7 @@ async function handleSaveSettings(preferences: Record<string, boolean>): Promise
             :style="floatingButtonStyles"
             :aria-label="config.texts.preferences"
             :title="config.texts.preferences"
-            @click="openSettings"
+            @click="openSettings('floating')"
         >
             <Cookie class="h-5 w-5" aria-hidden="true" />
         </button>

@@ -73,6 +73,8 @@ final class ConsentApiController extends Controller
             ipAddress: $request->ip() ?? '0.0.0.0',
             userAgent: $request->userAgent() ?? 'Unknown',
             userId: auth()->id() !== null ? (string) auth()->id() : null,
+            // Only for usage analytics: never validated, so it can never stop a consent from being saved
+            surface: is_string($surface = $request->input('surface')) ? $surface : null,
         );
 
         try {
