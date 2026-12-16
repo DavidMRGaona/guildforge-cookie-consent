@@ -272,7 +272,7 @@ El módulo declara tres eventos de uso para la analítica del sitio (core ≥ 3.
 |--------|--------|-------------|--------|
 | `cookie-consent.choice.made` | Servidor | `choice`, `categories_bucket`, `first`, `surface` | Al guardar una elección, después de guardarla y de lanzar su evento de dominio. Una elección rechazada no cuenta |
 | `cookie-consent.preferences.opened` | Navegador | `via`: `banner`, `floating`, `link` o `anchor` | Al abrir la ventana de preferencias: botón del aviso, botón flotante, enlace a las preferencias o ancla `#preferencias-cookies` |
-| `cookie-consent.banner.shown` | Navegador | ninguna | Una vez por pestaña, cuando el aviso se muestra de verdad. Si el navegador no deja recordarlo (`sessionStorage`), no se envía |
+| `cookie-consent.banner.shown` | Navegador | ninguna | Una vez por pestaña, cuando el aviso se muestra de verdad. Se marca antes de enviar: en una página que no se mide, o con «No rastrear», no se cuenta más tarde en esa pestaña. Si el navegador no deja recordarlo (`sessionStorage`), no se envía |
 
 `choice` se calcula en el servidor con las categorías opcionales que el aviso ofrece (las no obligatorias): ninguna aceptada es `reject_all`, todas es `accept_all` y cualquier otra combinación es `custom`. Sin categorías opcionales, la elección es siempre `reject_all`. `categories_bucket` es el número de categorías opcionales aceptadas en tramos (`0`, `1`, `2-5`, `6-20`, `21+`) y `first` distingue la primera elección (`true`) de una modificación (`false`). `surface` dice dónde se eligió: `banner` (botones del aviso), `preferences` (ventana de preferencias) u `other`; el navegador lo envía en el campo opcional `surface` de `POST /consentimiento-cookies/consentir` y cualquier otro valor se cuenta como `other`.
 

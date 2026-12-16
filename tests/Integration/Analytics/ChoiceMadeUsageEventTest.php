@@ -7,11 +7,15 @@ namespace Modules\CookieConsent\Tests\Integration\Analytics;
 use Illuminate\Support\Str;
 use Modules\CookieConsent\Application\DTOs\SaveConsentDTO;
 use Modules\CookieConsent\Application\Services\ConsentServiceInterface;
+use Modules\CookieConsent\Application\Services\VisibleCategoriesServiceInterface;
 use Modules\CookieConsent\CookieConsentServiceProvider;
 use Modules\CookieConsent\Domain\Enums\ConsentMethod;
 use Modules\CookieConsent\Domain\Exceptions\InvalidConsentException;
 use Modules\CookieConsent\Infrastructure\Persistence\Eloquent\Models\CookieCategoryModel;
+use Modules\CookieConsent\Infrastructure\Persistence\Eloquent\Models\CookieConsentModel;
 use Modules\CookieConsent\Infrastructure\Persistence\Eloquent\Models\CookieModel;
+use PHPUnit\Framework\Attributes\DataProvider;
+use RuntimeException;
 use Tests\Support\Analytics\FakeUsagePublisher;
 use Tests\Support\Analytics\InteractsWithUsageEvents;
 use Tests\Support\Modules\ModuleTestCase;
@@ -212,7 +216,20 @@ final class ChoiceMadeUsageEventTest extends ModuleTestCase
         $this->usage->assertRecorded('cookie-consent.choice.made', ['choice' => 'accept_all', 'categories_bucket' => '1', 'first' => true, 'surface' => 'preferences']);
     }
 
-    public function test_the_request_refuses_a_surface_outside_the_two_the_client_sends(): void
+    /**
+     * @return array<string, array{mixed}>
+     */
+    public static function unusableSurfaces(): array
+    {
+        return [
+            'unknown text' => ['whatever'],
+            'other' => ['other'],
+            'an array' => [['banner']],
+        ];
+    }
+
+    #[DataProvider('unusableSurfaces')]
+    public function test_a_surface_that_is_not_usable_never_stops_the_consent(mixed $surface): void
     {
         $this->category('necessary', required: true);
 
@@ -220,8 +237,27 @@ final class ChoiceMadeUsageEventTest extends ModuleTestCase
             'visitor_id' => (string) Str::uuid(),
             'preferences' => ['necessary' => true],
             'config_version' => 1,
-            'surface' => 'other',
-        ])->assertUnprocessable()->assertJsonValidationErrors('surface');
+            'surface' => $surface,
+        ])->assertCreated();
+
+        $this->usage->assertRecorded('cookie-consent.choice.made', ['choice' => 'reject_all', 'categories_bucket' => '0', 'first' => true, 'surface' => 'other']);
+    }
+
+    public function test_a_failure_while_deriving_the_event_keeps_the_saved_consent(): void
+    {
+        $this->category('necessary', required: true);
+        $this->app->bind(VisibleCategoriesServiceInterface::class, static function (): never {
+            throw new RuntimeException('broken');
+        });
+
+        $this->postJson('/consentimiento-cookies/consentir', [
+            'visitor_id' => (string) Str::uuid(),
+            'preferences' => ['necessary' => true],
+            'config_version' => 1,
+        ])->assertCreated();
+
+        $this->assertSame(1, CookieConsentModel::query()->count());
+        $this->usage->assertNothingRecorded();
     }
 
     /**

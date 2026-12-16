@@ -10,6 +10,7 @@ use App\Application\Services\TimezoneServiceInterface;
 use App\Domain\ValueObjects\UserId;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Container\Container;
+use Illuminate\Support\Facades\Log;
 use Modules\CookieConsent\Application\Analytics\CookieConsentUsageEvents;
 use Modules\CookieConsent\Application\DTOs\CategoryDTO;
 use Modules\CookieConsent\Application\DTOs\ConsentDTO;
@@ -163,23 +164,28 @@ final readonly class ConsentService implements ConsentServiceInterface
      */
     private function recordChoice(SaveConsentDTO $dto, bool $first): void
     {
-        // The categories the banner offered: one it never asked about is not part of the choice
-        // Resolved here, not injected: it is built over this service, so asking for it in the constructor loops
-        $offered = $this->container->make(VisibleCategoriesServiceInterface::class)->getVisibleCategories();
-        $optional = array_filter(
-            $offered,
-            static fn (CategoryDTO $category): bool => ! $category->isRequired,
-        );
-        $accepted = count(array_filter(
-            $optional,
-            static fn (CategoryDTO $category): bool => ($dto->preferences[$category->slug] ?? false) === true,
-        ));
+        // Analytics must never cost a consent that is already saved: a retry would write a duplicate
+        try {
+            // The categories the banner offered: one it never asked about is not part of the choice
+            // Resolved here, not injected: it is built over this service, so asking for it in the constructor loops
+            $offered = $this->container->make(VisibleCategoriesServiceInterface::class)->getVisibleCategories();
+            $optional = array_filter(
+                $offered,
+                static fn (CategoryDTO $category): bool => ! $category->isRequired,
+            );
+            $accepted = count(array_filter(
+                $optional,
+                static fn (CategoryDTO $category): bool => ($dto->preferences[$category->slug] ?? false) === true,
+            ));
 
-        $this->usage->record(CookieConsentUsageEvents::CHOICE_MADE, [
-            'choice' => CookieConsentUsageEvents::choice(count($optional), $accepted),
-            'categories_bucket' => $accepted,
-            'first' => $first,
-            'surface' => CookieConsentUsageEvents::surface($dto->surface),
-        ]);
+            $this->usage->record(CookieConsentUsageEvents::CHOICE_MADE, [
+                'choice' => CookieConsentUsageEvents::choice(count($optional), $accepted),
+                'categories_bucket' => $accepted,
+                'first' => $first,
+                'surface' => CookieConsentUsageEvents::surface($dto->surface),
+            ]);
+        } catch (\Throwable $e) {
+            Log::warning('Could not record the cookie choice usage event.', ['exception' => $e::class]);
+        }
     }
 }
