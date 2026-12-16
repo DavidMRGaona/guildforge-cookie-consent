@@ -142,7 +142,9 @@ export async function saveConsent(
             }),
         });
     } catch (error) {
-        throw new ConsentNotSavedError('The server could not be reached', { cause: error });
+        throw new ConsentNotSavedError('The server could not be reached', {
+            cause: error,
+        });
     }
 
     if (!response.ok) {

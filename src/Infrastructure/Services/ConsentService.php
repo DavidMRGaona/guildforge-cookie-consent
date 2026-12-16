@@ -9,6 +9,7 @@ use App\Application\Services\SettingsServiceInterface;
 use App\Application\Services\TimezoneServiceInterface;
 use App\Domain\ValueObjects\UserId;
 use Carbon\CarbonImmutable;
+use Illuminate\Contracts\Container\Container;
 use Modules\CookieConsent\Application\Analytics\CookieConsentUsageEvents;
 use Modules\CookieConsent\Application\DTOs\CategoryDTO;
 use Modules\CookieConsent\Application\DTOs\ConsentDTO;
@@ -41,7 +42,7 @@ final readonly class ConsentService implements ConsentServiceInterface
         private CookieScriptRepositoryInterface $scriptRepository,
         private SettingsServiceInterface $settingsService,
         private TimezoneServiceInterface $timezone,
-        private VisibleCategoriesServiceInterface $visibleCategories,
+        private Container $container,
         private UsagePublisherInterface $usage,
     ) {}
 
@@ -163,8 +164,10 @@ final readonly class ConsentService implements ConsentServiceInterface
     private function recordChoice(SaveConsentDTO $dto, bool $first): void
     {
         // The categories the banner offered: one it never asked about is not part of the choice
+        // Resolved here, not injected: it is built over this service, so asking for it in the constructor loops
+        $offered = $this->container->make(VisibleCategoriesServiceInterface::class)->getVisibleCategories();
         $optional = array_filter(
-            $this->visibleCategories->getVisibleCategories(),
+            $offered,
             static fn (CategoryDTO $category): bool => ! $category->isRequired,
         );
         $accepted = count(array_filter(

@@ -60,8 +60,9 @@ function opened(): unknown[] {
 }
 
 function shown(): number {
-    return vi.mocked(trackUsage).mock.calls.filter(([name]) => name === 'cookie-consent.banner.shown')
-        .length;
+    return vi
+        .mocked(trackUsage)
+        .mock.calls.filter(([name]) => name === 'cookie-consent.banner.shown').length;
 }
 
 beforeEach(() => {
@@ -80,7 +81,6 @@ afterEach(() => {
     wrapper = null;
     window.history.replaceState(null, '', '/');
     vi.unstubAllGlobals();
-    vi.restoreAllMocks();
 });
 
 describe('cookie-consent.preferences.opened', () => {
@@ -155,8 +155,11 @@ describe('cookie-consent.banner.shown', () => {
     });
 
     it('sends nothing when the tab cannot remember it', async () => {
-        vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
-            throw new Error('blocked');
+        vi.stubGlobal('sessionStorage', {
+            getItem: () => {
+                throw new Error('blocked');
+            },
+            setItem: () => undefined,
         });
 
         mountBanner();
@@ -166,8 +169,11 @@ describe('cookie-consent.banner.shown', () => {
     });
 
     it('sends nothing when the tab cannot store the mark', async () => {
-        vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
-            throw new Error('full');
+        vi.stubGlobal('sessionStorage', {
+            getItem: () => null,
+            setItem: () => {
+                throw new Error('full');
+            },
         });
 
         mountBanner();
