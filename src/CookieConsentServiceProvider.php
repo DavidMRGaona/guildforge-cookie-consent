@@ -82,6 +82,17 @@ final class CookieConsentServiceProvider extends ModuleServiceProvider
         return CookieConsentUsageEvents::definitions();
     }
 
+    /**
+     * The banner's script injector is pushed to the `web` group and never refuses a guest, so pages
+     * behind it can still carry a heatmap (core#998).
+     *
+     * @return list<class-string>
+     */
+    public function publicMiddleware(): array
+    {
+        return [InjectCookieScripts::class];
+    }
+
     public function register(): void
     {
         parent::register();
