@@ -366,14 +366,18 @@ final class CookieConsentPanelTest extends ModuleTestCase
         $this->assertSame('#FFFFFF', $colors['text']);
     }
 
-    public function test_the_other_themes_ask_for_no_colour(): void
+    public function test_the_other_themes_ask_for_no_colour_and_keep_the_stored_ones(): void
     {
-        app(SettingsServiceInterface::class)->set('cookie-consent.primary_color', '');
+        $settings = app(SettingsServiceInterface::class);
+        $settings->set('cookie-consent.primary_color', '#123456');
 
         Livewire::test(CookieConsentSettings::class)
+            ->fillForm(['banner_theme' => 'custom', 'primary_color' => 'abc!', 'text_color' => ''])
             ->fillForm(['banner_theme' => 'dark'])
             ->call('save')
             ->assertHasNoFormErrors();
+
+        $this->assertSame('#123456', $settings->get('cookie-consent.primary_color'));
     }
 
     public function test_the_privacy_policy_url_can_be_a_path_of_the_site(): void
