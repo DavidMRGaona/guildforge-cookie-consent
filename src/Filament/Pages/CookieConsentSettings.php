@@ -9,6 +9,7 @@ use App\Filament\Clusters\SettingsCluster;
 use App\Filament\Concerns\ChecksPermissions;
 use App\Filament\Concerns\HasKnowledgeGuideAction;
 use App\Filament\Concerns\SafeModuleNavigation;
+use App\Filament\Support\HexColours;
 use BackedEnum;
 use Closure;
 use Filament\Actions\Action;
@@ -225,18 +226,26 @@ final class CookieConsentSettings extends Page implements HasForms
                         ->schema([
                             ColorPicker::make('primary_color')
                                 ->label(__('cookie-consent::cookie_consent.settings.primary_color'))
+                                ->tap(HexColours::only(...))
+                                ->required()
                                 ->default('#10B981'),
 
                             ColorPicker::make('secondary_color')
                                 ->label(__('cookie-consent::cookie_consent.settings.secondary_color'))
+                                ->tap(HexColours::only(...))
+                                ->required()
                                 ->default('#6B7280'),
 
                             ColorPicker::make('background_color')
                                 ->label(__('cookie-consent::cookie_consent.settings.background_color'))
+                                ->tap(HexColours::only(...))
+                                ->required()
                                 ->default('#FFFFFF'),
 
                             ColorPicker::make('text_color')
                                 ->label(__('cookie-consent::cookie_consent.settings.text_color'))
+                                ->tap(HexColours::only(...))
+                                ->required()
                                 ->default('#1F2937'),
                         ])
                         ->visible(fn (Get $get): bool => $get('banner_theme') === BannerTheme::Custom),
