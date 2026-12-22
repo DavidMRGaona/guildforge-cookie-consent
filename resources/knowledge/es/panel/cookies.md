@@ -25,11 +25,11 @@ La lista es informativa: no bloquea ni borra cookies. Lo que se carga o no segú
    - **Dominio**: opcional, el dominio que la escribe.
    - **Tipo**: **Primera parte** si la pone esta web, **Tercera parte** si la pone otro servicio.
    - **Propósito**: para qué sirve esta cookie en concreto. Sale debajo de su nombre en el aviso.
-   - **Duración**: texto libre, como «Sesión» o «1 año».
+   - **Duración**: texto libre, como "Sesión" o "1 año".
    - **Activa**: solo las cookies activas salen en el aviso y se borran cuando el visitante retira su categoría.
 4. Pulsa **Crear**.
 
-Para cambiar una cookie, abre el menú **⋯** de su fila y pulsa **Editar**. Para quitarla, pulsa **Borrar** en ese mismo menú y confirma. En una ventana estrecha la tabla oculta **Tipo**, **Proveedor**, **Dominio** y **Duración** para que quepa la fila; se ven al agrandarla.
+Para cambiar una cookie, abre el menú **⋯** de su fila y pulsa **Editar**. Para quitarla, pulsa **Borrar** en ese mismo menú y confirma. En una ventana estrecha la tabla oculta **Tipo**, **Proveedor**, **Dominio** y **Duración** para que quepa la fila. Se ven al agrandarla.
 
 > [!IMPORTANT]
 > Crear, editar o borrar una cookie desde su fila cambia la configuración: si está activado **Volver a solicitar consentimiento al cambiar configuración**, el aviso vuelve a salir a todos los visitantes.
