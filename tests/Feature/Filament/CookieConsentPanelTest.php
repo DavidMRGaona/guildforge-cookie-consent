@@ -7,6 +7,7 @@ namespace Modules\CookieConsent\Tests\Feature\Filament;
 use App\Application\Services\SettingsServiceInterface;
 use App\Filament\Pages\ModuleSettingsPage;
 use App\Filament\Pages\ModulesPage;
+use App\Http\Rules\HexColourFormat;
 use App\Infrastructure\Persistence\Eloquent\Models\SettingModel;
 use App\Infrastructure\Persistence\Eloquent\Models\UserModel;
 use Filament\Forms\Components\Select;
@@ -316,6 +317,63 @@ final class CookieConsentPanelTest extends ModuleTestCase
             ->assertOk()
             ->fillForm(['banner_theme' => 'custom'])
             ->assertFormFieldIsVisible('primary_color');
+    }
+
+    /**
+     * cookie-consent#107
+     */
+    #[DataProvider('notColours')]
+    public function test_the_custom_theme_takes_only_hexadecimal_colours(?string $value, string $rule): void
+    {
+        $settings = app(SettingsServiceInterface::class);
+        $settings->set('cookie-consent.banner_title', 'Cookies');
+
+        foreach (['primary_color', 'secondary_color', 'background_color', 'text_color'] as $field) {
+            $stored = $settings->get('cookie-consent.'.$field);
+
+            Livewire::test(CookieConsentSettings::class)
+                ->fillForm(['banner_theme' => 'custom', 'banner_title' => 'Otro', $field => $value])
+                ->call('save')
+                ->assertHasFormErrors([$field => $rule]);
+
+            $this->assertSame($stored, $settings->get('cookie-consent.'.$field));
+        }
+
+        $this->assertSame('Cookies', $settings->get('cookie-consent.banner_title'));
+    }
+
+    /**
+     * @return iterable<string, array{string|null, string}>
+     */
+    public static function notColours(): iterable
+    {
+        yield 'no colour' => ['abc!', HexColourFormat::class];
+        yield 'a name' => ['teal', HexColourFormat::class];
+        yield 'with transparency' => ['#12345678', HexColourFormat::class];
+        yield 'empty' => ['', 'required'];
+        yield 'none' => [null, 'required'];
+    }
+
+    public function test_the_colours_are_stored_alike_however_they_are_written(): void
+    {
+        Livewire::test(CookieConsentSettings::class)
+            ->fillForm(['banner_theme' => 'custom', 'primary_color' => '#4c1', 'text_color' => 'ffffff'])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $colors = app(BannerConfigServiceInterface::class)->getBannerConfig()->colors;
+        $this->assertSame('#44CC11', $colors['primary']);
+        $this->assertSame('#FFFFFF', $colors['text']);
+    }
+
+    public function test_the_other_themes_ask_for_no_colour(): void
+    {
+        app(SettingsServiceInterface::class)->set('cookie-consent.primary_color', '');
+
+        Livewire::test(CookieConsentSettings::class)
+            ->fillForm(['banner_theme' => 'dark'])
+            ->call('save')
+            ->assertHasNoFormErrors();
     }
 
     public function test_the_privacy_policy_url_can_be_a_path_of_the_site(): void
