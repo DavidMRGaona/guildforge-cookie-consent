@@ -31,7 +31,7 @@ Al habilitar el módulo se crean cuatro categorías del sistema, que no se puede
 2. El visitante pulsa **Aceptar todas** o **Rechazar todas**, o elige categoría a categoría con **Configurar**. Son los nombres por defecto: se cambian en los ajustes del banner.
 3. Su elección queda registrada en **Consentimientos** y se guarda en su navegador. Si no se puede registrar, no se aplica: el aviso sigue abierto y le pide que lo intente de nuevo.
 4. Si la elección añade o quita scripts, la página se recarga sola para cargarlos o quitarlos.
-5. Puede cambiar o retirar su elección cuando quiera desde **Preferencias de cookies**: el botón redondo con una galleta, abajo a la izquierda, o el enlace del pie de página si lo añades (mira la guía «Ajustes del banner de cookies»).
+5. Puede cambiar o retirar su elección cuando quiera desde **Preferencias de cookies**: el botón redondo con una galleta, abajo a la izquierda, o el enlace del pie de página si lo añades (mira la guía "Ajustes del banner de cookies").
 
 > [!IMPORTANT]
 > La elección vale para un navegador, no para una cuenta.
@@ -58,6 +58,6 @@ Ningún permiso del módulo se concede solo: se dan a cada rol en **Roles**. El 
 
 ## Dónde está cada cosa
 
-En el menú lateral, el grupo **Sitio web** tiene **Cookies** (las categorías, con sus cookies y sus scripts); **Consentimientos** aparece debajo de **Cookies**. **Banner de cookies** está en **Sistema** → **Configuración**.
+En el menú lateral, el grupo **Sitio web** tiene **Cookies** (las categorías, con sus cookies y sus scripts), y **Consentimientos** aparece debajo de **Cookies**. **Banner de cookies** está en **Sistema** → **Configuración**.
 
 [[action:filament.admin.resources.cookie-categories.index|Ver las categorías de cookies|if=cookie-consent:cookie_categories.view_any]]

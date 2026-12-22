@@ -147,7 +147,7 @@ describe('CookieSettingsModal', () => {
         }
     });
 
-    it('draws «cancel» as a button, like the banner secondary ones', async () => {
+    it('draws "cancel" as a button, like the banner secondary ones', async () => {
         const cancel = (await mountExpanded([cookie({})]))
             .findAll('button')
             .find((candidate) => candidate.text() === texts.cancel);

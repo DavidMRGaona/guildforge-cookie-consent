@@ -21,13 +21,13 @@ Si lo que cambias añade o quita scripts de la web, la página se recarga sola. 
 Al retirar una categoría se borran sus cookies de {{site_name}}. Las que guardan otros sitios no se pueden borrar desde aquí: bórralas en los ajustes de tu navegador.
 
 > [!IMPORTANT]
-> Si sale el mensaje «No hemos podido guardar tu elección», no se ha cambiado nada: vuelve a intentarlo y, si sigue fallando, recarga la página.
+> Si sale el mensaje "No hemos podido guardar tu elección", no se ha cambiado nada: vuelve a intentarlo y, si sigue fallando, recarga la página.
 
 ## Cuándo vuelve a salir el aviso
 
 Aunque no hagas nada, el aviso de cookies vuelve a salir solo:
 
-- cuando pasa el plazo de validez que fija {{site_name}}, que como mucho es un año desde que elegiste;
+- cuando pasa el plazo de validez que fija {{site_name}}, que como mucho es un año desde que elegiste.
 - cuando el sitio cambia sus categorías, sus cookies o sus scripts, si lo tiene configurado así.
 
 Lo que elijas vale solo para el navegador en el que estás. Si usas la web también en otro navegador o en el móvil, cambia allí tu elección de la misma forma.
