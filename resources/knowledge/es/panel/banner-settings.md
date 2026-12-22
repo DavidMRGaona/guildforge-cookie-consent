@@ -67,7 +67,7 @@ Para poner el enlace en el pie de página:
 
 Cuándo se carga el contenedor:
 
-- **Con Consent Mode**: en todas las páginas, desde el principio. Tus etiquetas reciben lo que ha aceptado cada visitante y deben respetarlo; configúralas para que tengan en cuenta Consent Mode.
+- **Con Consent Mode**: en todas las páginas, desde el principio. Tus etiquetas reciben lo que ha aceptado cada visitante y deben respetarlo. Configúralas para que tengan en cuenta Consent Mode.
 - **Sin Consent Mode**: solo cuando el visitante acepta la **Categoría de Google Tag Manager**. Se carga en ese momento, sin recargar la página.
 
 > [!IMPORTANT]

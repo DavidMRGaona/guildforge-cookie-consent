@@ -24,7 +24,7 @@ En el menú lateral, abre **Sitio web** y elige **Cookies**: **Consentimientos**
 - **Preferencias**: los identificadores de las categorías que aceptó.
 - **Fecha consentimiento**: cuándo eligió.
 
-Las columnas **Expira** y **Hash IP** están ocultas: muéstralas con el botón de columnas de la tabla. En una ventana estrecha la lista también oculta **Método**, **Usuario**, **Preferencias** y **Versión config** para que quepa la fila; con **Ver** los tienes todos.
+Las columnas **Expira** y **Hash IP** están ocultas: muéstralas con el botón de columnas de la tabla. En una ventana estrecha la lista también oculta **Método**, **Usuario**, **Preferencias** y **Versión config** para que quepa la fila. Con **Ver** los tienes todos.
 
 ## Filtrar
 

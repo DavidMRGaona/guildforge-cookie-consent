@@ -40,13 +40,13 @@ Si {{site_name}} no ha cambiado las categorías que vienen por defecto, son **Co
 - Tu elección se guarda en este navegador, no en tu cuenta. Si entras desde otro navegador o desde otro dispositivo, te lo vuelve a preguntar.
 - {{site_name}} guarda también un registro de lo que elegiste: un identificador anónimo de tu navegador, tu cuenta si habías iniciado sesión y una huella de tu dirección IP, que no permite saber cuál es.
 - El aviso vuelve a salir cuando pasa el plazo que fija el sitio (como mucho, un año) y, si el sitio lo tiene así, cuando cambia su lista de cookies.
-- Puedes cambiar tu elección cuando quieras desde **Preferencias de cookies** (mira la guía «Cambiar tu elección de cookies»).
+- Puedes cambiar tu elección cuando quieras desde **Preferencias de cookies** (mira la guía "Cambiar tu elección de cookies").
 - Las cookies de {{site_name}} de las categorías que no aceptas se borran de tu navegador.
 
 En el aviso y en la ventana de preferencias tienes el enlace a la política de privacidad.
 
 ## Si algo no sale bien
 
-- **Sale «No hemos podido guardar tu elección»**: no se ha guardado ni aplicado nada, y el aviso sigue ahí. Vuelve a pulsar el botón y, si sigue fallando, recarga la página y elige de nuevo.
+- **Sale "No hemos podido guardar tu elección"**: no se ha guardado ni aplicado nada, y el aviso sigue ahí. Vuelve a pulsar el botón y, si sigue fallando, recarga la página y elige de nuevo.
 - **El aviso sale cada vez que entro**: tu navegador no guarda los datos de la web. Pasa, por ejemplo, en una ventana privada, que se borra al cerrarla, o si tienes bloqueadas las cookies de este sitio.
-- **Algo de la web no recuerda lo que hice**: algunas funciones solo recuerdan cosas si aceptas las cookies de su categoría, como las de preferencias. Si echas algo en falta, cambia tu elección (mira la guía «Cambiar tu elección de cookies»).
+- **Algo de la web no recuerda lo que hice**: algunas funciones solo recuerdan cosas si aceptas las cookies de su categoría, como las de preferencias. Si echas algo en falta, cambia tu elección (mira la guía "Cambiar tu elección de cookies").

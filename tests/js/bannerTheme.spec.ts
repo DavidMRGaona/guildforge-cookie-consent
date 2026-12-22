@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { bannerColorScheme } from '../../resources/js/utils/banner-theme';
 
 describe('bannerColorScheme', () => {
-    it('fixes the light and dark modes for the «Claro» and «Oscuro» themes', () => {
+    it('fixes the light and dark modes for the "Claro" and "Oscuro" themes', () => {
         expect(bannerColorScheme('light')).toBe('light');
         expect(bannerColorScheme('dark')).toBe('dark');
     });
