@@ -61,7 +61,7 @@ Una vez habilitado, el grupo **Configuración** del panel muestra:
 
 ### Datos personales y conservación
 
-La fuente `cookie-consent.consents` entrega en la copia de los datos de una persona las elecciones hechas con su cuenta. Al anonimizarla, las filas se quedan como prueba del consentimiento (art. 7.1 RGPD) sin cuenta, sin hash de IP ni user agent y con un identificador de visitante nuevo en cada una. Guardar una elección toma antes la fila de la cuenta, así que una que llega mientras se anonimiza se guarda sin ella.
+La fuente `cookie-consent.consents` entrega en la copia de los datos de una persona las elecciones hechas con su cuenta. Al anonimizarla, las filas se quedan como prueba del consentimiento (art. 7.1 RGPD) sin cuenta, sin hash de IP ni user agent y con un identificador de visitante nuevo en cada una. Guardar una elección toma antes la fila de la cuenta, así que una que llega mientras se anonimiza se guarda ya anonimizada.
 
 `cookie-consent:clean-consents` (diario) borra lo caducado hace más del plazo `cookie_consent_log` de **Privacidad** (3 años por defecto, desde `expires_at`; si no se puede leer, no borra nada) y desliga lo que siga unido a una cuenta anonimizada o borrada.
 

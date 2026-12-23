@@ -141,25 +141,40 @@ final class ConsentsPersonalDataSourceTest extends PersonalDataSourceTestCase
         $this->assertSame('', $read->ipHash()->value());
     }
 
-    public function test_a_choice_saved_after_the_account_was_anonymized_carries_no_account(): void
+    public function test_a_choice_sent_after_the_account_was_anonymized_is_kept_anonymized(): void
     {
         $gone = UserModel::factory()->create(['anonymized_at' => now(), 'deleted_at' => now()]);
+        $visitorId = '0f8fad5b-d9cb-469f-a165-70867728950e';
+
+        $this->sendChoice($gone, $visitorId);
+
+        $row = CookieConsentModel::query()->sole();
+        $this->assertNull($row->user_id);
+        $this->assertSame('', $row->ip_hash);
+        $this->assertSame('', $row->user_agent);
+        $this->assertNotSame($visitorId, $row->visitor_id);
+    }
+
+    public function test_a_choice_of_a_deactivated_account_keeps_it(): void
+    {
         $leaving = UserModel::factory()->create(['deleted_at' => now()]);
+        $visitorId = '7c9e6679-7425-40de-944b-e07fc1f90ae7';
 
-        $cases = [
-            [$gone, '0f8fad5b-d9cb-469f-a165-70867728950e', null],
-            [$leaving, '7c9e6679-7425-40de-944b-e07fc1f90ae7', (string) $leaving->id],
-        ];
+        $this->sendChoice($leaving, $visitorId);
 
-        foreach ($cases as [$user, $visitorId, $expected]) {
-            $this->actingAs($user)->postJson('/consentimiento-cookies/consentir', [
-                'visitor_id' => $visitorId,
-                'preferences' => CookieCategoryModel::query()->pluck('slug')->mapWithKeys(static fn (string $slug): array => [$slug => true])->all(),
-                'config_version' => 1,
-            ])->assertCreated();
+        $row = CookieConsentModel::query()->sole();
+        $this->assertSame((string) $leaving->id, $row->user_id);
+        $this->assertSame($visitorId, $row->visitor_id);
+        $this->assertNotSame('', $row->ip_hash);
+    }
 
-            $this->assertSame($expected, CookieConsentModel::query()->where('visitor_id', $visitorId)->sole()->user_id);
-        }
+    private function sendChoice(UserModel $user, string $visitorId): void
+    {
+        $this->actingAs($user)->postJson('/consentimiento-cookies/consentir', [
+            'visitor_id' => $visitorId,
+            'preferences' => CookieCategoryModel::query()->pluck('slug')->mapWithKeys(static fn (string $slug): array => [$slug => true])->all(),
+            'config_version' => 1,
+        ])->assertCreated();
     }
 
     /**

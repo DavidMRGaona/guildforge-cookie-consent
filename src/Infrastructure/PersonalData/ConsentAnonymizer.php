@@ -19,6 +19,17 @@ final class ConsentAnonymizer
 {
     private const int BATCH = 500;
 
+    /**
+     * What a record holds once it says nobody's: the one list, for what is erased and for what
+     * arrives too late.
+     *
+     * @return array{user_id: null, visitor_id: string, ip_hash: string, user_agent: string}
+     */
+    public static function anonymousAttributes(): array
+    {
+        return ['user_id' => null, 'visitor_id' => (string) Str::uuid(), 'ip_hash' => '', 'user_agent' => ''];
+    }
+
     public function ofAccount(string $userId): int
     {
         return $this->anonymize(CookieConsentModel::query()->where('user_id', $userId));
@@ -51,12 +62,7 @@ final class ConsentAnonymizer
                 $ids = (clone $consents)->orderBy('id')->limit(self::BATCH)->lockForUpdate()->pluck('id')->all();
 
                 foreach ($ids as $id) {
-                    CookieConsentModel::query()->whereKey($id)->update([
-                        'user_id' => null,
-                        'visitor_id' => (string) Str::uuid(),
-                        'ip_hash' => '',
-                        'user_agent' => '',
-                    ]);
+                    CookieConsentModel::query()->whereKey($id)->update(self::anonymousAttributes());
                 }
 
                 return $ids;

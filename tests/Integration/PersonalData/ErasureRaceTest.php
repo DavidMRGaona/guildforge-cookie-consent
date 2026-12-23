@@ -21,7 +21,7 @@ use Tests\Support\Modules\ModuleTestCase;
 /**
  * An anonymization still running when the banner saves a choice, on two real connections
  * (PostgreSQL only: SQLite has no row locks). The save must wait for it and, once it commits,
- * keep the choice without the account.
+ * keep the choice anonymized.
  *
  * The rows are committed, so the second connection sees them: the database is migrated again for
  * whatever test comes next.
@@ -66,7 +66,7 @@ final class ErasureRaceTest extends ModuleTestCase
         parent::tearDown();
     }
 
-    public function test_saving_a_choice_waits_for_the_erasure_and_then_keeps_it_without_the_account(): void
+    public function test_saving_a_choice_waits_for_the_erasure_and_then_keeps_it_anonymized(): void
     {
         $user = UserModel::factory()->create();
         $preferences = CookieCategoryModel::query()->pluck('slug')->mapWithKeys(static fn (string $slug): array => [$slug => true])->all();
@@ -95,7 +95,10 @@ final class ErasureRaceTest extends ModuleTestCase
         DB::commit();
         $this->onSecond($save);
 
-        $this->assertNull(CookieConsentModel::query()->sole()->user_id);
+        $row = CookieConsentModel::query()->sole();
+        $this->assertNull($row->user_id);
+        $this->assertSame('', $row->ip_hash);
+        $this->assertSame('', $row->user_agent);
     }
 
     private function onSecond(callable $work): void
