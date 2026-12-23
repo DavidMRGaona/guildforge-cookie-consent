@@ -62,7 +62,9 @@ final class ConsentAnonymizer
                 $ids = (clone $consents)->orderBy('id')->limit(self::BATCH)->lockForUpdate()->pluck('id')->all();
 
                 foreach ($ids as $id) {
-                    CookieConsentModel::query()->whereKey($id)->update(self::anonymousAttributes());
+                    // Past the model: its updated_at would be the same moment in every row of the
+                    // account, and that of its anonymization, which ties them together again
+                    CookieConsentModel::query()->whereKey($id)->toBase()->update(self::anonymousAttributes());
                 }
 
                 return $ids;

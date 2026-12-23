@@ -112,6 +112,26 @@ final class ConsentsPersonalDataSourceTest extends PersonalDataSourceTestCase
         $this->assertSame($kept->ip_hash, CookieConsentModel::query()->findOrFail($kept->id)->ip_hash);
     }
 
+    /** A date written by the erasure would be the same in every row, and that of the account: it would tie them again */
+    public function test_erasing_writes_no_date_on_the_rows(): void
+    {
+        Carbon::setTestNow('2026-03-01 10:00:00');
+        $user = UserModel::factory()->create();
+        $first = $this->consent((string) $user->id);
+        Carbon::setTestNow('2026-04-01 10:00:00');
+        $second = $this->consent((string) $user->id);
+        Carbon::setTestNow('2026-05-01 10:00:00');
+
+        $this->personalDataSource()->eraseFor(PersonalDataSubject::forAccount((string) $user->id));
+
+        foreach ([$first, $second] as $consent) {
+            $this->assertSame(
+                $consent->updated_at?->getTimestamp(),
+                CookieConsentModel::query()->findOrFail($consent->id)->updated_at?->getTimestamp(),
+            );
+        }
+    }
+
     public function test_an_account_without_choices_is_answered_as_erased(): void
     {
         $erasure = $this->personalDataSource()->eraseFor(PersonalDataSubject::forAccount((string) UserModel::factory()->create()->id));

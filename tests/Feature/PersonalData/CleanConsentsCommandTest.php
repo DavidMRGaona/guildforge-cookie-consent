@@ -102,6 +102,7 @@ final class CleanConsentsCommandTest extends ModuleTestCase
         $deleted = $this->consent((string) Str::uuid());
         $left = $this->consent((string) $gone->id);
         $kept = $this->consent((string) $leaving->id);
+        Carbon::setTestNow('2026-07-01 12:00:00');
 
         $this->clean();
 
@@ -109,6 +110,8 @@ final class CleanConsentsCommandTest extends ModuleTestCase
         $this->assertNull($row->user_id);
         $this->assertSame('', $row->ip_hash);
         $this->assertSame('', $row->user_agent);
+        // Unlinked in one run: a date written by it would tie the rows of one account again
+        $this->assertSame($left->updated_at?->getTimestamp(), $row->updated_at?->getTimestamp());
         $this->assertNull(CookieConsentModel::query()->findOrFail($deleted->id)->user_id);
         $this->assertSame((string) $leaving->id, CookieConsentModel::query()->findOrFail($kept->id)->user_id);
     }
