@@ -37,7 +37,7 @@ class ViewCookieConsent extends ViewRecord
 
                         TextEntry::make('user.name')
                             ->label(__('cookie-consent::cookie_consent.consents.fields.user'))
-                            ->placeholder(__('cookie-consent::cookie_consent.consents.anonymous')),
+                            ->state(fn (CookieConsentModel $record): string => $record->userLabel()),
 
                         TextEntry::make('ip_hash')
                             ->label(__('cookie-consent::cookie_consent.consents.fields.ip_hash'))

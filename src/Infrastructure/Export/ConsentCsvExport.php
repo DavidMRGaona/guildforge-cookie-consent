@@ -42,13 +42,13 @@ final readonly class ConsentCsvExport
         ]);
 
         $consents
-            ->with(['user' => static fn ($query) => $query->withTrashed()])
+            ->with('user')
             ->orderBy('id')
             ->lazy(self::CHUNK_SIZE)
             ->each(function (CookieConsentModel $consent) use ($categories, $output): void {
                 $this->writeRow($output, [
                     $consent->visitor_id,
-                    $consent->user->name ?? '',
+                    $consent->userLabel(),
                     $consent->consent_method->getLabel(),
                     $consent->config_version,
                     ...$categories->map(fn (CookieCategoryModel $category): string => $this->choice($consent, $category->slug))->all(),

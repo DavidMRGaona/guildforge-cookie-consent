@@ -85,6 +85,7 @@ return [
         'label' => 'consent',
         'plural_label' => 'Consents',
         'anonymous' => 'Anonymous',
+        'deactivated_user' => ':name (deactivated account)',
         'export' => [
             'action' => 'Export CSV',
             'filename' => 'consents',
