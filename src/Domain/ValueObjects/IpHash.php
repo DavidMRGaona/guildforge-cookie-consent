@@ -9,7 +9,7 @@ use Stringable;
 
 /**
  * SHA256 hash of IP address for GDPR compliance.
- * We don't store raw IP addresses.
+ * We don't store raw IP addresses. Empty once a record was taken away from whoever made it.
  */
 final readonly class IpHash implements Stringable
 {
@@ -56,6 +56,10 @@ final readonly class IpHash implements Stringable
 
     private function validate(string $value): void
     {
+        if ($value === '') {
+            return;
+        }
+
         if (strlen($value) !== self::HASH_LENGTH) {
             throw new InvalidArgumentException(
                 sprintf('IP hash must be %d characters, got %d', self::HASH_LENGTH, strlen($value))

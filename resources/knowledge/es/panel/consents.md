@@ -39,6 +39,12 @@ Pulsa **Ver** en su fila. Verás:
 
 Los consentimientos no se pueden cambiar ni borrar desde el panel. La dirección IP nunca se guarda: el **Hash IP** es una huella que no permite saber cuál era.
 
+## Cuánto se guardan
+
+Cada consentimiento se guarda mientras vale y, después de caducar, el tiempo que diga **Privacidad** en la configuración: 3 años si no se cambia. Una tarea diaria borra los que ya lo han pasado.
+
+Cuando se anonimiza una cuenta, sus consentimientos se quedan como prueba, sin nada que diga de quién eran: salen como **Anónimo**, con otro **ID visitante** y sin **Hash IP** ni **User Agent**.
+
 ## Exportar a CSV
 
 Con el permiso **Exportar consentimientos** (además de **Ver consentimientos**), arriba de la lista aparece **Exportar CSV**. Descarga un archivo para hojas de cálculo con lo que muestra la lista en ese momento: si has buscado o filtrado, solo salen esas filas, y con el mismo orden.
