@@ -117,13 +117,13 @@ final class ExportConsentsTest extends ModuleTestCase
         $this->assertStringNotContainsString('ana@example.com', $csv);
     }
 
-    public function test_a_visitor_without_a_user_has_that_cell_empty_and_a_missing_category_stays_blank(): void
+    public function test_a_visitor_without_a_user_is_anonymous_and_a_missing_category_stays_blank(): void
     {
         $this->consent('11111111-1111-4111-8111-111111111111', preferences: ['necessary' => true]);
 
         $row = str_getcsv($this->csvLines()[1], ';', escape: '');
 
-        $this->assertSame('', $row[1]);
+        $this->assertSame('Anónimo', $row[1]);
         $this->assertSame(['Sí', ''], [$row[4], $row[5]]);
     }
 

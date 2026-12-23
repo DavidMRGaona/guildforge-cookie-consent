@@ -18,7 +18,7 @@ Cada vez que un visitante elige en el aviso de cookies, se guarda un consentimie
 En el menú lateral, abre **Sitio web** y elige **Cookies**: **Consentimientos** aparece debajo de **Cookies**. Los más recientes salen primero.
 
 - **ID visitante**: un identificador anónimo que crea el navegador del visitante. Pasa el ratón por encima para verlo entero.
-- **Usuario**: la cuenta del visitante, si había iniciado sesión. Si no, sale **Anónimo**.
+- **Usuario**: la cuenta del visitante, si había iniciado sesión. Si está desactivada, su nombre va seguido de **(cuenta desactivada)**. Si el visitante no había iniciado sesión, sale **Anónimo**.
 - **Método**: cómo se dio. El aviso siempre registra **Banner**.
 - **Versión config**: la versión de la configuración de cookies cuando eligió. Sube cuando cambian las categorías, las cookies o los scripts.
 - **Preferencias**: los identificadores de las categorías que aceptó.
@@ -49,7 +49,7 @@ Cuando se anonimiza una cuenta, sus consentimientos se quedan como prueba, sin n
 
 Con el permiso **Exportar consentimientos** (además de **Ver consentimientos**), arriba de la lista aparece **Exportar CSV**. Descarga un archivo para hojas de cálculo con lo que muestra la lista en ese momento: si has buscado o filtrado, solo salen esas filas, y con el mismo orden.
 
-Cada fila lleva el **ID visitante**, el **Usuario** (su nombre, vacío si era anónimo), el **Método**, la **Versión config**, una columna por categoría con **Sí** o **No** (vacía si el consentimiento es anterior a esa categoría), la **Fecha consentimiento** y cuándo **Expira**. El archivo no incluye el **Hash IP**, el **User Agent** ni el correo de la persona.
+Cada fila lleva el **ID visitante**, el **Usuario** (lo mismo que muestra la lista), el **Método**, la **Versión config**, una columna por categoría con **Sí** o **No** (vacía si el consentimiento es anterior a esa categoría), la **Fecha consentimiento** y cuándo **Expira**. El archivo no incluye el **Hash IP**, el **User Agent** ni el correo de la persona.
 
 ## El resumen del escritorio
 

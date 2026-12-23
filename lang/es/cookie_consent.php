@@ -85,6 +85,7 @@ return [
         'label' => 'consentimiento',
         'plural_label' => 'Consentimientos',
         'anonymous' => 'Anónimo',
+        'deactivated_user' => ':name (cuenta desactivada)',
         'export' => [
             'action' => 'Exportar CSV',
             'filename' => 'consentimientos',

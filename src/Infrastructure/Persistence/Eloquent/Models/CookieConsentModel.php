@@ -69,10 +69,27 @@ final class CookieConsentModel extends Model
     }
 
     /**
+     * The account that chose, deactivated ones too: they can come back, and the record stays theirs.
+     *
      * @return BelongsTo<UserModel, $this>
      */
     public function user(): BelongsTo
     {
-        return $this->belongsTo(UserModel::class, 'user_id');
+        return $this->belongsTo(UserModel::class, 'user_id')->withTrashed();
+    }
+
+    /**
+     * Whose the consent is, for the panel and the CSV alike (cookie-consent#114). An anonymized
+     * account is nobody's already: the clean-up takes it off the record the next time it runs.
+     */
+    public function userLabel(): string
+    {
+        $user = $this->user;
+
+        return match (true) {
+            ! $user instanceof UserModel, $user->anonymized_at !== null => __('cookie-consent::cookie_consent.consents.anonymous'),
+            $user->trashed() => __('cookie-consent::cookie_consent.consents.deactivated_user', ['name' => $user->name]),
+            default => $user->name,
+        };
     }
 }
