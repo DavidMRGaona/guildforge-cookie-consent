@@ -9,6 +9,7 @@ use App\Application\Modules\DTOs\ModuleRouteDTO;
 use App\Application\Modules\DTOs\NavigationItemDTO;
 use App\Application\Modules\DTOs\PermissionDTO;
 use App\Application\Modules\DTOs\SlotRegistrationDTO;
+use App\Application\PersonalData\Contracts\PersonalDataSourceInterface;
 use App\Filament\Support\PanelNavigationGroup;
 use App\Modules\ModuleServiceProvider;
 use Filament\Pages\Page;
@@ -31,6 +32,7 @@ use Modules\CookieConsent\Application\Services\ConsentServiceInterface;
 use Modules\CookieConsent\Application\Services\DeclaredCookieSynchronizerInterface;
 use Modules\CookieConsent\Application\Services\ScriptInjectorServiceInterface;
 use Modules\CookieConsent\Application\Services\VisibleCategoriesServiceInterface;
+use Modules\CookieConsent\Console\Commands\CleanConsentsCommand;
 use Modules\CookieConsent\Console\Commands\SyncDeclaredCookiesCommand;
 use Modules\CookieConsent\Domain\Events\CookieConfigurationChanged;
 use Modules\CookieConsent\Domain\Repositories\CookieCategoryRepositoryInterface;
@@ -50,6 +52,7 @@ use Modules\CookieConsent\Infrastructure\Persistence\Eloquent\Repositories\Eloqu
 use Modules\CookieConsent\Infrastructure\Persistence\Eloquent\Repositories\EloquentCookieConsentRepository;
 use Modules\CookieConsent\Infrastructure\Persistence\Eloquent\Repositories\EloquentCookieRepository;
 use Modules\CookieConsent\Infrastructure\Persistence\Eloquent\Repositories\EloquentCookieScriptRepository;
+use Modules\CookieConsent\Infrastructure\PersonalData\ConsentsPersonalDataSource;
 use Modules\CookieConsent\Infrastructure\Services\BannerConfigService;
 use Modules\CookieConsent\Infrastructure\Services\ConsentModeService;
 use Modules\CookieConsent\Infrastructure\Services\ConsentService;
@@ -125,6 +128,10 @@ final class CookieConsentServiceProvider extends ModuleServiceProvider
             $schedule->command('cookie-consent:sync-declared-cookies')
                 ->hourly()
                 ->withoutOverlapping(10);
+
+            $schedule->command('cookie-consent:clean-consents')
+                ->daily()
+                ->withoutOverlapping();
         });
     }
 
@@ -153,7 +160,7 @@ final class CookieConsentServiceProvider extends ModuleServiceProvider
         Event::listen(NoPendingMigrations::class, SyncDeclaredCookiesAfterMigrations::class);
 
         if ($this->app->runningInConsole()) {
-            $this->commands([SyncDeclaredCookiesCommand::class]);
+            $this->commands([SyncDeclaredCookiesCommand::class, CleanConsentsCommand::class]);
         }
 
         $this->registerSchedule();
@@ -342,6 +349,16 @@ final class CookieConsentServiceProvider extends ModuleServiceProvider
                 dataKeys: ['cookieConsent'],
             ),
         ];
+    }
+
+    /**
+     * What the module keeps about an account: the record of its cookie choices (core#1055).
+     *
+     * @return list<class-string<PersonalDataSourceInterface>>
+     */
+    public function registerPersonalDataSources(): array
+    {
+        return [ConsentsPersonalDataSource::class];
     }
 
     /**

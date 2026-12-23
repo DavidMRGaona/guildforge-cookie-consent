@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Modules\CookieConsent\Infrastructure\Persistence\Eloquent\Repositories;
 
 use App\Domain\ValueObjects\UserId;
+use App\Infrastructure\Persistence\Eloquent\Models\UserModel;
 use DateTimeImmutable;
+use Illuminate\Support\Facades\DB;
 use Modules\CookieConsent\Domain\Entities\CookieConsent;
 use Modules\CookieConsent\Domain\Enums\ConsentMethod;
 use Modules\CookieConsent\Domain\Repositories\CookieConsentRepositoryInterface;
@@ -14,6 +16,7 @@ use Modules\CookieConsent\Domain\ValueObjects\ConsentPreferences;
 use Modules\CookieConsent\Domain\ValueObjects\IpHash;
 use Modules\CookieConsent\Domain\ValueObjects\VisitorId;
 use Modules\CookieConsent\Infrastructure\Persistence\Eloquent\Models\CookieConsentModel;
+use Modules\CookieConsent\Infrastructure\PersonalData\ConsentAnonymizer;
 
 final class EloquentCookieConsentRepository implements CookieConsentRepositoryInterface
 {
@@ -68,11 +71,11 @@ final class EloquentCookieConsentRepository implements CookieConsentRepositoryIn
 
     public function save(CookieConsent $consent): void
     {
-        CookieConsentModel::updateOrCreate(
-            ['id' => $consent->id()->value()],
-            [
+        DB::transaction(function () use ($consent): void {
+            $userId = $consent->userId()?->value();
+            $attributes = [
                 'visitor_id' => $consent->visitorId()->value(),
-                'user_id' => $consent->userId()?->value(),
+                'user_id' => $userId,
                 'ip_hash' => $consent->ipHash()->value(),
                 'user_agent' => $consent->userAgent(),
                 'preferences' => $consent->preferences()->toArray(),
@@ -80,8 +83,30 @@ final class EloquentCookieConsentRepository implements CookieConsentRepositoryIn
                 'consent_method' => $consent->consentMethod()->value,
                 'consented_at' => $consent->consentedAt(),
                 'expires_at' => $consent->expiresAt(),
-            ]
-        );
+            ];
+
+            // Sent while the account was being anonymized: kept as an erasure would have left it
+            if ($userId !== null && $this->isAnonymized($userId)) {
+                $attributes = [...$attributes, ...ConsentAnonymizer::anonymousAttributes()];
+            }
+
+            CookieConsentModel::updateOrCreate(['id' => $consent->id()->value()], $attributes);
+        });
+    }
+
+    /**
+     * The account's row is taken first, as an erasure takes it: whichever comes second waits, so
+     * a choice never gets an account back once it is anonymized (cookie-consent#106).
+     */
+    private function isAnonymized(string $userId): bool
+    {
+        $account = UserModel::query()
+            ->withTrashed()
+            ->whereKey($userId)
+            ->lock('for no key update')
+            ->first(['id', 'anonymized_at']);
+
+        return ! $account instanceof UserModel || $account->anonymized_at !== null;
     }
 
     public function count(): int
