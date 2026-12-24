@@ -125,6 +125,7 @@ class CookiesRelationManager extends RelationManager
                     ->label(__('cookie-consent::cookie_consent.cookies.fields.is_active'))
                     ->boolean(),
             ])
+            ->defaultSort('name')
             ->headerActions([
                 CreateAction::make()
                     ->after(function ($record) {

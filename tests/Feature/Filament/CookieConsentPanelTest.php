@@ -212,6 +212,24 @@ final class CookieConsentPanelTest extends ModuleTestCase
         }
     }
 
+    public function test_the_cookies_of_a_category_come_by_name(): void
+    {
+        $category = $this->newCategory('custom', isSystem: false);
+        $cookies = array_map(static fn (string $name): CookieModel => CookieModel::query()->create([
+            'id' => (string) Str::uuid(),
+            'category_id' => $category->id,
+            'name' => $name,
+            'provider' => 'Provider',
+            'purpose' => 'Purpose',
+            'type' => 'first_party',
+            'duration' => '1 year',
+            'is_active' => true,
+        ]), ['zeta', 'alpha', 'mu']);
+
+        Livewire::test(CookiesRelationManager::class, ['ownerRecord' => $category, 'pageClass' => EditCookieCategory::class])
+            ->assertCanSeeTableRecords([$cookies[1], $cookies[2], $cookies[0]], inOrder: true);
+    }
+
     public function test_consent_pages_render(): void
     {
         $consent = CookieConsentModel::create([
