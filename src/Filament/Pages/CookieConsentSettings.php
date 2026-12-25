@@ -132,7 +132,7 @@ final class CookieConsentSettings extends Page implements HasForms
         $state = [];
 
         foreach (self::KEYS as $key) {
-            $value = $settings->get(self::PREFIX.$key, BannerTextDefaults::for($key) ?? $defaults[$key] ?? null);
+            $value = BannerTextDefaults::shown($key, $settings->get(self::PREFIX.$key, BannerTextDefaults::for($key) ?? $defaults[$key] ?? null));
 
             $state[$key] = in_array($key, self::BOOLEAN_KEYS, true)
                 ? filter_var($value, FILTER_VALIDATE_BOOLEAN)

@@ -7,9 +7,11 @@ namespace Modules\CookieConsent\Tests\Integration\Services;
 use App\Application\Cookies\DTOs\DeclaredCookieDTO;
 use App\Application\Cookies\Services\CookieDeclarationRegistryInterface;
 use App\Domain\Cookies\Enums\CookieType as DeclaredCookieType;
+use App\Infrastructure\Cookies\CookieDeclarationRegistry;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Database\Events\MigrationsEnded;
 use Illuminate\Database\Events\NoPendingMigrations;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
 use Modules\CookieConsent\Application\Services\ConsentServiceInterface;
@@ -33,6 +35,9 @@ final class DeclaredCookieSynchronizerTest extends ModuleTestCase
 
         require_once dirname(__DIR__, 3).'/database/seeders/DefaultCategoriesSeeder.php';
         $this->seed(DefaultCategoriesSeeder::class);
+
+        // Only what each test declares: the core and this module declare their own cookies too
+        $this->app->instance(CookieDeclarationRegistryInterface::class, new CookieDeclarationRegistry);
     }
 
     public function test_creates_a_missing_declared_cookie_in_its_category(): void
@@ -87,6 +92,31 @@ final class DeclaredCookieSynchronizerTest extends ModuleTestCase
 
         $this->assertSame($before + 1, $afterFirstSync);
         $this->assertSame($afterFirstSync, $afterSecondSync);
+    }
+
+    public function test_a_necessary_cookie_is_listed_without_asking_visitors_again(): void
+    {
+        $this->declare('XSRF-TOKEN', 'necessary', 'Protects the forms');
+        $consent = $this->app->make(ConsentServiceInterface::class);
+        $before = $consent->getConfigVersion();
+
+        $this->assertSame(1, $this->synchronizer()->sync());
+
+        // Nobody can refuse it, so it changes nothing of what visitors chose
+        $this->assertSame($before, $consent->getConfigVersion());
+        $this->assertSame(1, CookieModel::query()->where('name', 'XSRF-TOKEN')->count());
+    }
+
+    public function test_a_necessary_cookie_next_to_one_visitors_choose_asks_again_once(): void
+    {
+        $this->declare('XSRF-TOKEN', 'necessary', 'Protects the forms');
+        $this->declare('gt_guest_registrations', 'preferences', 'Purpose');
+        $consent = $this->app->make(ConsentServiceInterface::class);
+        $before = $consent->getConfigVersion();
+
+        $this->assertSame(2, $this->synchronizer()->sync());
+
+        $this->assertSame($before + 1, $consent->getConfigVersion());
     }
 
     public function test_existing_cookie_with_the_same_name_is_left_untouched(): void
@@ -167,6 +197,25 @@ final class DeclaredCookieSynchronizerTest extends ModuleTestCase
         Event::dispatch(new NoPendingMigrations('up'));
 
         $this->addToAssertionCount(1);
+    }
+
+    public function test_the_registry_is_built_inside_the_savepoint(): void
+    {
+        $levels = [];
+        $this->app->forgetInstance(CookieDeclarationRegistryInterface::class);
+        $this->app->afterResolving(CookieDeclarationRegistryInterface::class, function () use (&$levels): void {
+            $levels[] = DB::transactionLevel();
+            DB::table('a_table_that_is_not_there_yet')->count();
+        });
+        $before = DB::transactionLevel();
+        Log::shouldReceive('error')->once();
+
+        Event::dispatch(new MigrationsEnded('up'));
+
+        $this->assertSame([$before + 1], $levels);
+        $this->assertSame($before, DB::transactionLevel());
+        // On PostgreSQL the transaction around it would be aborted, and this would fail
+        $this->assertSame(0, CookieModel::query()->where('name', 'gt_guest_registrations')->count());
     }
 
     public function test_rollbacks_do_not_run_the_sync(): void

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\CookieConsent;
 
 use App\Application\Analytics\DTOs\UsageEventDefinitionDTO;
+use App\Application\Cookies\Services\CookieDeclarationRegistryInterface;
 use App\Application\Modules\DTOs\ModuleRouteDTO;
 use App\Application\Modules\DTOs\NavigationItemDTO;
 use App\Application\Modules\DTOs\PermissionDTO;
@@ -46,6 +47,7 @@ use Modules\CookieConsent\Filament\Resources\CookieCategoryResource\RelationMana
 use Modules\CookieConsent\Filament\Resources\CookieConsentResource;
 use Modules\CookieConsent\Filament\Widgets\ConsentStatsWidget;
 use Modules\CookieConsent\Http\Middleware\InjectCookieScripts;
+use Modules\CookieConsent\Infrastructure\Cookies\ModuleCookies;
 use Modules\CookieConsent\Infrastructure\Persistence\Eloquent\Models\CookieCategoryModel;
 use Modules\CookieConsent\Infrastructure\Persistence\Eloquent\Models\CookieConsentModel;
 use Modules\CookieConsent\Infrastructure\Persistence\Eloquent\Repositories\EloquentCookieCategoryRepository;
@@ -164,6 +166,11 @@ final class CookieConsentServiceProvider extends ModuleServiceProvider
         }
 
         $this->registerSchedule();
+
+        // The core's cookie policy and this module's own list read them from the registry
+        $this->callAfterResolving(CookieDeclarationRegistryInterface::class, function (CookieDeclarationRegistryInterface $registry): void {
+            $this->app->make(ModuleCookies::class)->declareIn($registry);
+        });
 
         // Share cookie consent data with Inertia
         if (class_exists(Inertia::class)) {

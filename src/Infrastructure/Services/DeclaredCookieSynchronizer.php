@@ -26,6 +26,7 @@ final readonly class DeclaredCookieSynchronizer implements DeclaredCookieSynchro
     public function sync(): int
     {
         $createdIds = [];
+        $askAgainFor = null;
 
         foreach ($this->registry->all() as $declared) {
             if ($this->cookies->findByName($declared->name) instanceof Cookie) {
@@ -57,14 +58,19 @@ final readonly class DeclaredCookieSynchronizer implements DeclaredCookieSynchro
             ));
 
             $createdIds[] = $id->value();
+
+            // A cookie nobody can refuse changes nothing of what visitors chose
+            if (! $category->isRequired()) {
+                $askAgainFor ??= $id->value();
+            }
         }
 
-        if ($createdIds !== []) {
+        if ($askAgainFor !== null) {
             // One event for the whole batch: visitors are asked again once, not per cookie
             event(new CookieConfigurationChanged(
                 changeType: 'created',
                 entityType: 'cookie',
-                entityId: $createdIds[0],
+                entityId: $askAgainFor,
             ));
         }
 

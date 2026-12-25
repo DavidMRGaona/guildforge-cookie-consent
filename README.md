@@ -162,13 +162,15 @@ Los ajustes se editan en **Configuración → Banner de cookies** (permiso `sett
 | Opción | Descripción | Valor inicial |
 |--------|-------------|---------------|
 | `banner_title` | Título del banner | `Utilizamos cookies` |
-| `banner_description` | Descripción del banner | `Usamos cookies propias y de terceros...` |
+| `banner_description` | Descripción del banner | `Este sitio usa las cookies necesarias para funcionar. Si hay otras, solo se guardan si las aceptas.` |
 | `accept_all_text` | Texto del botón aceptar | `Aceptar todas` |
 | `reject_all_text` | Texto del botón rechazar | `Rechazar todas` |
 | `settings_text` | Texto del botón configurar | `Configurar` |
 | `save_settings_text` | Texto del botón guardar | `Guardar preferencias` |
 | `privacy_policy_link_text` | Texto del enlace de privacidad | `Política de privacidad` |
 | `privacy_policy_url` | Ruta del sitio (`/...`) o dirección `http(s)` de la política de privacidad | `/politica-de-privacidad` |
+
+Un sitio que tenga guardado, palabra por palabra, el texto de fábrica de una versión anterior de `banner_description` muestra el de ahora. Lo guardado no se cambia, y un texto propio se respeta siempre.
 
 El resto de etiquetas del modal de preferencias («Obligatoria», «Ver cookies», las cabeceras de la lista de cookies, «Cancelar» y el nombre accesible del botón de cerrar) llegan en los mismos textos del banner desde `lang/es/cookie_consent.php` (`frontend.*`) y no se editan en el panel.
 

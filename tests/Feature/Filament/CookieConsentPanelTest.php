@@ -305,6 +305,19 @@ final class CookieConsentPanelTest extends ModuleTestCase
         $this->assertFalse(ConsentStatsWidget::canView());
     }
 
+    public function test_the_settings_page_shows_the_default_of_now_for_an_earlier_factory_text(): void
+    {
+        $earlier = 'Usamos cookies propias y de terceros para mejorar tu experiencia y mostrar contenido personalizado.';
+        $settings = $this->app->make(SettingsServiceInterface::class);
+        $settings->set('cookie-consent.banner_description', $earlier);
+
+        $shown = Livewire::test(CookieConsentSettings::class)->get('data.banner_description');
+
+        $this->assertSame('Este sitio usa las cookies necesarias para funcionar. Si hay otras, solo se guardan si las aceptas.', $shown);
+        // Opening the page stores nothing
+        $this->assertSame($earlier, $settings->getStored('cookie-consent.banner_description'));
+    }
+
     public function test_the_banner_settings_page_has_no_logo_or_page_blocking_options(): void
     {
         Livewire::test(CookieConsentSettings::class)
