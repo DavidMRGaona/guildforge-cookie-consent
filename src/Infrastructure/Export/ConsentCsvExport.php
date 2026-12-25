@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\CookieConsent\Infrastructure\Export;
 
 use App\Application\Services\TimezoneServiceInterface;
+use App\Application\Spreadsheets\FormulaGuard;
 use Illuminate\Database\Eloquent\Builder;
 use Modules\CookieConsent\Infrastructure\Persistence\Eloquent\Models\CookieCategoryModel;
 use Modules\CookieConsent\Infrastructure\Persistence\Eloquent\Models\CookieConsentModel;
@@ -78,18 +79,14 @@ final readonly class ConsentCsvExport
      */
     private function writeRow($output, array $values): void
     {
-        fputcsv($output, array_map($this->neutraliseFormula(...), $values), separator: ';', escape: '');
+        fputcsv($output, array_map($this->guarded(...), $values), separator: ';', escape: '');
     }
 
     /**
-     * Prefix what a spreadsheet would run as a formula (CSV injection) with a single quote.
+     * No spreadsheet may run a name as a formula, whatever separator it splits the file by.
      */
-    private function neutraliseFormula(string|int $value): string|int
+    private function guarded(string|int $value): string|int
     {
-        if (is_string($value) && preg_match('/^[=+\-@\t\r]/', $value) === 1) {
-            return "'".$value;
-        }
-
-        return $value;
+        return is_string($value) ? FormulaGuard::neutraliseInCsv($value) : $value;
     }
 }

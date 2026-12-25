@@ -140,6 +140,32 @@ final class ExportConsentsTest extends ModuleTestCase
     }
 
     /**
+     * The file uses `;`, but whoever opens it may split it by another separator
+     */
+    public function test_no_cell_is_a_formula_however_the_file_is_split(): void
+    {
+        $this->category('extra', 'Medida,=1+1', 3);
+        $this->consent('11111111-1111-4111-8111-111111111111', user: UserModel::factory()->create(['name' => 'x,=1+1']));
+        $this->consent('22222222-2222-4222-8222-222222222222', user: UserModel::factory()->create(['name' => "x\t@SUM(A1)"]));
+        $this->consent('33333333-3333-4333-8333-333333333333', user: UserModel::factory()->create(['name' => 'x;-1+1']));
+
+        $lines = $this->csvLines();
+        $this->assertCount(4, $lines);
+
+        foreach ([';', ',', "\t"] as $separator) {
+            foreach ($lines as $line) {
+                foreach (str_getcsv($line, $separator, escape: '') as $cell) {
+                    $this->assertDoesNotMatchRegularExpression('/^[ "]*[=+\-@]/', (string) $cell);
+                }
+            }
+        }
+
+        $this->assertSame("Medida,'=1+1", str_getcsv($lines[0], ';', escape: '')[6]);
+        $names = array_map(static fn (string $line): ?string => str_getcsv($line, ';', escape: '')[1], array_slice($lines, 1));
+        $this->assertEqualsCanonicalizing(["x,'=1+1", "x\t'@SUM(A1)", "x;'-1+1"], $names);
+    }
+
+    /**
      * @return list<string>
      */
     private function csvLines(): array

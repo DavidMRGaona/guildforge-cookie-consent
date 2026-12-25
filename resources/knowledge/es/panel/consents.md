@@ -51,6 +51,8 @@ Con el permiso **Exportar consentimientos** (además de **Ver consentimientos**)
 
 Cada fila lleva el **ID visitante**, el **Usuario** (lo mismo que muestra la lista), el **Método**, la **Versión config**, una columna por categoría con **Sí** o **No** (vacía si el consentimiento es anterior a esa categoría), la **Fecha consentimiento** y cuándo **Expira**. El archivo no incluye el **Hash IP**, el **User Agent** ni el correo de la persona.
 
+Un texto que empiece por `=`, `+`, `-` o `@`, o que lleve uno de esos signos detrás de una coma o un punto y coma, sale con una comilla delante del signo, para que ninguna hoja de cálculo lo ejecute como una fórmula.
+
 ## El resumen del escritorio
 
 En el escritorio, el resumen de consentimientos muestra el **Total consentimientos** y cuántos hay de cada método. Solo lo ve quien puede ver los consentimientos.
