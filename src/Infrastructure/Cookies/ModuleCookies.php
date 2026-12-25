@@ -15,8 +15,9 @@ use Modules\CookieConsent\Http\Middleware\InjectCookieScripts;
 
 /**
  * The cookies this module answers for in the core's registry (cookie-consent#123): the one that keeps the
- * visitor's choice, and the ones the administrators wrote down for the scripts the module injects. The
- * cookie policy of the core lists what the registry holds.
+ * visitor's choice, and the ones the administrators wrote down in the panel (the necessary ones, and those
+ * of the categories with scripts the module injects). The cookie policy of the core lists what the registry
+ * holds, so the policy and the banner say the same.
  */
 final readonly class ModuleCookies
 {
@@ -44,13 +45,14 @@ final readonly class ModuleCookies
         $declared = array_column($registry->all(), 'name');
 
         foreach ($this->consent->getCategories() as $category) {
-            // Without a script nothing here sets the cookies of a category: those another module sets are
-            // declared by that module, only while it is running
-            if (! $containerLoads && ! $category->hasScripts) {
+            // The necessary ones are always set. In the others nothing here sets a cookie without a script:
+            // those another module sets are declared by that module, only while it is running
+            if (! $category->isRequired && ! $containerLoads && ! $category->hasScripts) {
                 continue;
             }
 
             foreach ($category->cookies as $cookie) {
+                // Whoever sets a cookie says what it is for: a copy kept in the panel never replaces it
                 if (in_array($cookie->name, $declared, true)) {
                     continue;
                 }

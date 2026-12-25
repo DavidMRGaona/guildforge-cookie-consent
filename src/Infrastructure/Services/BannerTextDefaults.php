@@ -9,7 +9,7 @@ namespace Modules\CookieConsent\Infrastructure\Services;
  *
  * One list for everything that proposes them (the settings form and the seeder), so a new
  * site and one that never touched a text say the same thing. Settings already stored are
- * never touched: they are the site's own words.
+ * never touched: they are the site's own words, except an earlier factory text (see shown()).
  */
 final class BannerTextDefaults
 {
@@ -29,6 +29,21 @@ final class BannerTextDefaults
     ];
 
     /**
+     * Factory texts of earlier versions that said what is not true on every site (cookie-consent#123), word
+     * for word. The first seeder stored them, and saving the settings page did too, so a site may hold one
+     * without anybody having written it.
+     *
+     * @var array<string, list<string>>
+     */
+    private const array EARLIER = [
+        'banner_description' => [
+            'Usamos cookies propias y de terceros para mejorar tu experiencia, analizar el tráfico y mostrarte contenido personalizado. Puedes aceptar todas las cookies, rechazarlas o configurar tus preferencias.',
+            'Usamos cookies propias y de terceros para mejorar tu experiencia y mostrar contenido personalizado.',
+            'We use our own and third-party cookies to improve your experience and show personalized content.',
+        ],
+    ];
+
+    /**
      * @return array<string, string>
      */
     public static function all(): array
@@ -45,5 +60,14 @@ final class BannerTextDefaults
     public static function for(string $setting): ?string
     {
         return self::all()[$setting] ?? null;
+    }
+
+    /**
+     * What the site shows for a stored text: the text, unless it is exactly a factory text of an earlier
+     * version, which gives way to the one of now. What is stored stays as it is.
+     */
+    public static function shown(string $setting, mixed $stored): mixed
+    {
+        return in_array($stored, self::EARLIER[$setting] ?? [], true) ? self::for($setting) : $stored;
     }
 }

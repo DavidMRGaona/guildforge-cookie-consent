@@ -8,9 +8,11 @@ use App\Application\Cookies\DTOs\DeclaredCookieDTO;
 use App\Application\Cookies\Services\CookieDeclarationRegistryInterface;
 use App\Application\Services\SettingsServiceInterface;
 use App\Domain\Cookies\Enums\CookieType;
+use App\Infrastructure\Cookies\CookieDeclarationRegistry;
 use Illuminate\Support\Str;
 use Modules\CookieConsent\Application\Services\DeclaredCookieSynchronizerInterface;
 use Modules\CookieConsent\Database\Seeders\DefaultCategoriesSeeder;
+use Modules\CookieConsent\Infrastructure\Cookies\ModuleCookies;
 use Modules\CookieConsent\Infrastructure\Persistence\Eloquent\Models\CookieCategoryModel;
 use Modules\CookieConsent\Infrastructure\Persistence\Eloquent\Models\CookieModel;
 use Modules\CookieConsent\Infrastructure\Persistence\Eloquent\Models\CookieScriptModel;
@@ -69,6 +71,36 @@ final class ModuleCookiesTest extends ModuleTestCase
         $this->assertSame('Example provider', $declared['_ga']->provider);
         $this->assertArrayNotHasKey('_ga_off', $declared);
         $this->assertArrayNotHasKey('old_guest_cookie', $declared);
+    }
+
+    public function test_a_necessary_cookie_written_down_in_the_panel_is_declared_without_scripts(): void
+    {
+        $this->cookie('proxy_affinity', 'necessary');
+        $this->cookie('proxy_off', 'necessary', isActive: false);
+
+        $declared = $this->declared();
+
+        $this->assertSame('necessary', $declared['proxy_affinity']->categorySlug);
+        $this->assertArrayNotHasKey('proxy_off', $declared);
+    }
+
+    public function test_what_is_written_down_in_the_panel_never_replaces_what_was_declared(): void
+    {
+        // The copies the sync keeps in the panel, whether their owner declares before or after this module
+        $this->cookie('guildforge_cookie_consent', 'necessary');
+        $this->cookie('declared_before', 'necessary');
+        $this->cookie('declared_after', 'necessary');
+        $registry = new CookieDeclarationRegistry;
+        $registry->declare(new DeclaredCookieDTO('declared_before', 'necessary', 'Owner', 'Words of its owner', '1 day'));
+
+        $this->app->make(ModuleCookies::class)->declareIn($registry);
+        $registry->declare(new DeclaredCookieDTO('declared_after', 'necessary', 'Owner', 'Words of its owner', '1 day'));
+
+        $purposes = array_column($registry->all(), 'purpose', 'name');
+        $this->assertSame('Words of its owner', $purposes['declared_before']);
+        $this->assertSame('Words of its owner', $purposes['declared_after']);
+        $this->assertSame('Guarda la elección sobre las cookies, para no preguntar en cada visita.', $purposes['guildforge_cookie_consent']);
+        $this->assertCount(3, $registry->all());
     }
 
     public function test_with_a_tag_manager_every_cookie_written_down_is_declared(): void

@@ -37,7 +37,10 @@ final readonly class BannerConfigService implements BannerConfigServiceInterface
             configVersion: $this->consentService->getConfigVersion(),
             texts: [
                 'title' => $this->settingsService->get('cookie-consent.banner_title', __('cookie-consent::cookie_consent.frontend.default_title')),
-                'description' => $this->settingsService->get('cookie-consent.banner_description', __('cookie-consent::cookie_consent.frontend.default_description')),
+                'description' => BannerTextDefaults::shown(
+                    'banner_description',
+                    $this->settingsService->get('cookie-consent.banner_description', __('cookie-consent::cookie_consent.frontend.default_description')),
+                ),
                 'acceptAll' => $this->settingsService->get('cookie-consent.accept_all_text', __('cookie-consent::cookie_consent.frontend.accept_all')),
                 'rejectAll' => $this->settingsService->get('cookie-consent.reject_all_text', __('cookie-consent::cookie_consent.frontend.reject_all')),
                 'settings' => $this->settingsService->get('cookie-consent.settings_text', __('cookie-consent::cookie_consent.frontend.settings')),

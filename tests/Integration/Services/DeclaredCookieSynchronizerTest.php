@@ -11,6 +11,7 @@ use App\Infrastructure\Cookies\CookieDeclarationRegistry;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Database\Events\MigrationsEnded;
 use Illuminate\Database\Events\NoPendingMigrations;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
 use Modules\CookieConsent\Application\Services\ConsentServiceInterface;
@@ -196,6 +197,25 @@ final class DeclaredCookieSynchronizerTest extends ModuleTestCase
         Event::dispatch(new NoPendingMigrations('up'));
 
         $this->addToAssertionCount(1);
+    }
+
+    public function test_the_registry_is_built_inside_the_savepoint(): void
+    {
+        $levels = [];
+        $this->app->forgetInstance(CookieDeclarationRegistryInterface::class);
+        $this->app->afterResolving(CookieDeclarationRegistryInterface::class, function () use (&$levels): void {
+            $levels[] = DB::transactionLevel();
+            DB::table('a_table_that_is_not_there_yet')->count();
+        });
+        $before = DB::transactionLevel();
+        Log::shouldReceive('error')->once();
+
+        Event::dispatch(new MigrationsEnded('up'));
+
+        $this->assertSame([$before + 1], $levels);
+        $this->assertSame($before, DB::transactionLevel());
+        // On PostgreSQL the transaction around it would be aborted, and this would fail
+        $this->assertSame(0, CookieModel::query()->where('name', 'gt_guest_registrations')->count());
     }
 
     public function test_rollbacks_do_not_run_the_sync(): void
