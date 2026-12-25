@@ -55,7 +55,7 @@ const props = withDefaults(defineProps<Props>(), {
             texts: {
                 title: 'Utilizamos cookies',
                 description:
-                    'Usamos cookies propias y de terceros para mejorar tu experiencia y mostrar contenido personalizado.',
+                    'Este sitio usa las cookies necesarias para funcionar. Si hay otras, solo se guardan si las aceptas.',
                 acceptAll: 'Aceptar todas',
                 rejectAll: 'Rechazar todas',
                 settings: 'Configurar',

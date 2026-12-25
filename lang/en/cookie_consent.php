@@ -241,11 +241,17 @@ return [
         'preferences' => 'Cookie preferences',
     ],
 
+    // Published in the cookie policy too, which addresses people as «usted»: neither «tú» nor «usted» here
+    'declared' => [
+        'choice_purpose' => 'Keeps the choice of cookies, so the question is not asked on every visit.',
+        'choice_duration' => '1 year',
+    ],
+
     'frontend' => [
         'preferences' => 'Cookie preferences',
         'save_error' => 'We could not save your choice. Try again and, if it keeps failing, reload the page.',
         'default_title' => 'We use cookies',
-        'default_description' => 'We use our own and third-party cookies to improve your experience and show personalized content.',
+        'default_description' => 'This site uses the cookies it needs to work. If there are any others, they are only set if you accept them.',
         'accept_all' => 'Accept all',
         'reject_all' => 'Reject all',
         'settings' => 'Configure',

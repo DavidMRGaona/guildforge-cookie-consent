@@ -241,11 +241,17 @@ return [
         'preferences' => 'Preferencias de cookies',
     ],
 
+    // Published in the cookie policy too, which addresses people as «usted»: neither «tú» nor «usted» here
+    'declared' => [
+        'choice_purpose' => 'Guarda la elección sobre las cookies, para no preguntar en cada visita.',
+        'choice_duration' => '1 año',
+    ],
+
     'frontend' => [
         'preferences' => 'Preferencias de cookies',
         'save_error' => 'No hemos podido guardar tu elección. Vuelve a intentarlo y, si sigue fallando, recarga la página.',
         'default_title' => 'Utilizamos cookies',
-        'default_description' => 'Usamos cookies propias y de terceros para mejorar tu experiencia y mostrar contenido personalizado.',
+        'default_description' => 'Este sitio usa las cookies necesarias para funcionar. Si hay otras, solo se guardan si las aceptas.',
         'accept_all' => 'Aceptar todas',
         'reject_all' => 'Rechazar todas',
         'settings' => 'Configurar',

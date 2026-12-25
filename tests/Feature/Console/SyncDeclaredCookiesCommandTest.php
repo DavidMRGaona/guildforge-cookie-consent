@@ -6,6 +6,7 @@ namespace Modules\CookieConsent\Tests\Feature\Console;
 
 use App\Application\Cookies\DTOs\DeclaredCookieDTO;
 use App\Application\Cookies\Services\CookieDeclarationRegistryInterface;
+use App\Infrastructure\Cookies\CookieDeclarationRegistry;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Testing\PendingCommand;
 use Modules\CookieConsent\Console\Commands\SyncDeclaredCookiesCommand;
@@ -32,6 +33,8 @@ final class SyncDeclaredCookiesCommandTest extends ModuleTestCase
     {
         require_once dirname(__DIR__, 3).'/database/seeders/DefaultCategoriesSeeder.php';
         $this->seed(DefaultCategoriesSeeder::class);
+        // Only the cookie of the test: the core and this module declare their own too
+        $this->app->instance(CookieDeclarationRegistryInterface::class, new CookieDeclarationRegistry);
         $this->app->make(CookieDeclarationRegistryInterface::class)->declare(
             new DeclaredCookieDTO('gt_guest_registrations', 'preferences', 'GuildForge', 'Purpose')
         );
