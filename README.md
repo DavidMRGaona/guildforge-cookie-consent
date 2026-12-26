@@ -15,7 +15,7 @@ Gestión del consentimiento de cookies conforme al RGPD para GuildForge: banner 
 
 ## Requisitos
 
-- GuildForge core `^3.127.0`
+- GuildForge core `^3.128.0`
 - PHP >= 8.5, Laravel >= 13, Filament 5
 
 El core rechaza el módulo si no se cumplen (`module.json` → `requires`).
@@ -64,6 +64,10 @@ Una vez habilitado, el grupo **Configuración** del panel muestra:
 La fuente `cookie-consent.consents` entrega en la copia de los datos de una persona las elecciones hechas con su cuenta. Al anonimizarla, las filas se quedan como prueba del consentimiento (art. 7.1 RGPD) sin cuenta, sin hash de IP ni user agent y con un identificador de visitante nuevo en cada una. Guardar una elección toma antes la fila de la cuenta, así que una que llega mientras se anonimiza se guarda ya anonimizada.
 
 `cookie-consent:clean-consents` (diario) borra lo caducado hace más del plazo `cookie_consent_log` de **Privacidad** (3 años por defecto, desde `expires_at`; si no se puede leer, no borra nada) y desliga lo que siga unido a una cuenta anonimizada o borrada.
+
+### Política de privacidad
+
+Lo que la política de privacidad del sitio dice de las elecciones sobre las cookies está en `src/Infrastructure/Legal/CookieConsentPolicyPieces.php` (contrato del core `docs/modules/privacy-policy-pieces.md`), solo en castellano y sin `lang/`. **Si cambia qué datos se guardan, cuánto tiempo o quién los ve, hay que repasar ese texto en el mismo cambio.** `tests/Feature/Legal/PrivacyPolicyPiecesTest.php` compara sus frases con lo que hace el código.
 
 ### Widget del escritorio
 

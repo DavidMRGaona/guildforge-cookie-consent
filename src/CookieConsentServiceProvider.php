@@ -6,6 +6,7 @@ namespace Modules\CookieConsent;
 
 use App\Application\Analytics\DTOs\UsageEventDefinitionDTO;
 use App\Application\Cookies\Services\CookieDeclarationRegistryInterface;
+use App\Application\Legal\Contracts\PrivacyPolicyPiecesInterface;
 use App\Application\Modules\DTOs\ModuleRouteDTO;
 use App\Application\Modules\DTOs\NavigationItemDTO;
 use App\Application\Modules\DTOs\PermissionDTO;
@@ -48,6 +49,7 @@ use Modules\CookieConsent\Filament\Resources\CookieConsentResource;
 use Modules\CookieConsent\Filament\Widgets\ConsentStatsWidget;
 use Modules\CookieConsent\Http\Middleware\InjectCookieScripts;
 use Modules\CookieConsent\Infrastructure\Cookies\ModuleCookies;
+use Modules\CookieConsent\Infrastructure\Legal\CookieConsentPolicyPieces;
 use Modules\CookieConsent\Infrastructure\Persistence\Eloquent\Models\CookieCategoryModel;
 use Modules\CookieConsent\Infrastructure\Persistence\Eloquent\Models\CookieConsentModel;
 use Modules\CookieConsent\Infrastructure\Persistence\Eloquent\Repositories\EloquentCookieCategoryRepository;
@@ -366,6 +368,16 @@ final class CookieConsentServiceProvider extends ModuleServiceProvider
     public function registerPersonalDataSources(): array
     {
         return [ConsentsPersonalDataSource::class];
+    }
+
+    /**
+     * What the privacy policy says about the module (core >= 3.128, core#1278).
+     *
+     * @return array<class-string<PrivacyPolicyPiecesInterface>>
+     */
+    public function registerPrivacyPolicyPieces(): array
+    {
+        return [CookieConsentPolicyPieces::class];
     }
 
     /**
