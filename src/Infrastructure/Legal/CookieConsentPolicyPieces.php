@@ -27,11 +27,11 @@ final class CookieConsentPolicyPieces extends AbstractPrivacyPolicyPieces
             new PolicyUseDTO(
                 key: 'cookie-consent.choice',
                 title: 'Elección sobre las cookies',
-                data: 'Su elección sobre las cookies, las acepte o las rechace, y cuándo la hizo, que guardamos junto con un identificador de visitante, su cuenta si tiene la sesión iniciada, los datos de su navegador y una huella de su dirección IP que no permite recuperarla, para poder demostrar qué eligió.',
+                data: 'Su elección sobre las cookies, las acepte o las rechace, y cuándo la hizo, que guardamos junto con un identificador de visitante, su cuenta si tiene la sesión iniciada, los datos de su navegador y una huella de su dirección IP que por sí sola no permite recuperarla, para poder demostrar qué eligió.',
                 legalBasis: 'Cumplimiento de obligaciones legales, como poder demostrar su consentimiento (art. 6.1.c y art. 7.1 RGPD).',
                 legalBases: [PersonalDataLegalBasis::LegalObligation],
                 mandatory: 'No. Puede rechazar las cookies que no sean necesarias.',
-                retention: 'Cada elección se guarda hasta que caduca, aunque antes la cambie por otra, y después durante {{plazo_cookies}}. Al anonimizar la cuenta se queda la elección con su fecha, como prueba, sin nada que diga de quién es. Véase nuestra política de cookies.',
+                retention: 'Cada elección se guarda hasta que caduca, aunque antes la cambie por otra, y después durante {{plazo_cookies}}. Al anonimizar la cuenta, de las elecciones que hizo con la sesión iniciada queda qué eligió y cuándo, como prueba, sin nada que diga de quién son. Las que hizo sin iniciarla no están unidas a su cuenta y se borran cuando cumplen su plazo. Véase nuestra política de cookies.',
             ),
         ];
     }

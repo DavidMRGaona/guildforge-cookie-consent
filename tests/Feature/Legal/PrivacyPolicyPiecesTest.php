@@ -67,13 +67,15 @@ final class PrivacyPolicyPiecesTest extends PrivacyPolicyPiecesTestCase
     }
 
     /**
-     * «se queda la elección con su fecha, como prueba, sin nada que diga de quién es»
+     * «queda qué eligió y cuándo, como prueba, sin nada que diga de quién son», of the choices made signed in.
+     * Those made signed out wait for their own time.
      */
     public function test_an_anonymized_account_leaves_the_choice_and_nothing_of_whose_it_was_as_the_policy_says(): void
     {
-        $this->assertStringContainsString('Al anonimizar la cuenta se queda la elección con su fecha, como prueba, sin nada que diga de quién es.', $this->policyPieces()->uses[0]->retention);
+        $this->assertStringContainsString('Al anonimizar la cuenta, de las elecciones que hizo con la sesión iniciada queda qué eligió y cuándo, como prueba, sin nada que diga de quién son. Las que hizo sin iniciarla no están unidas a su cuenta y se borran cuando cumplen su plazo.', $this->policyPieces()->uses[0]->retention);
         $user = UserModel::factory()->create();
         $consent = $this->consent((string) $user->id);
+        $signedOut = $this->consent(attributes: ['visitor_id' => $consent->visitor_id]);
 
         $this->app->make(ConsentsPersonalDataSource::class)->eraseFor(PersonalDataSubject::forAccount((string) $user->id));
 
@@ -83,5 +85,9 @@ final class PrivacyPolicyPiecesTest extends PrivacyPolicyPiecesTestCase
         $this->assertNotSame($consent->visitor_id, $left->visitor_id);
         $this->assertSame($consent->preferences, $left->preferences);
         $this->assertTrue($consent->consented_at->equalTo($left->consented_at));
+
+        // The same browser without signing in: never tied to the account, before or after
+        $this->assertNull($signedOut->user_id);
+        $this->assertEquals($signedOut->getAttributes(), $signedOut->fresh()?->getAttributes());
     }
 }
