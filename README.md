@@ -172,7 +172,7 @@ Los ajustes se editan en **Configuración → Banner de cookies** (permiso `sett
 | `settings_text` | Texto del botón configurar | `Configurar` |
 | `save_settings_text` | Texto del botón guardar | `Guardar preferencias` |
 | `privacy_policy_link_text` | Texto del enlace de privacidad | `Política de privacidad` |
-| `privacy_policy_url` | Ruta del sitio (`/...`) o dirección `http(s)` de la política de privacidad | `/politica-de-privacidad` |
+| `privacy_policy_url` | Ruta del sitio (`/...`) o dirección `http(s)` de la política de privacidad. El enlace no sale mientras sea una página legal del sitio sin publicar | `/politica-de-privacidad` |
 
 Un sitio que tenga guardado, palabra por palabra, el texto de fábrica de una versión anterior de `banner_description` muestra el de ahora. Lo guardado no se cambia, y un texto propio se respeta siempre.
 

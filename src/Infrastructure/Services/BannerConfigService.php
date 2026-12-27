@@ -16,6 +16,7 @@ final readonly class BannerConfigService implements BannerConfigServiceInterface
         private SettingsServiceInterface $settingsService,
         private ConsentServiceInterface $consentService,
         private ConsentModeServiceInterface $consentModeService,
+        private PrivacyPolicyAddress $privacyPolicy,
     ) {}
 
     public function getBannerConfig(): BannerConfigDTO
@@ -46,7 +47,7 @@ final readonly class BannerConfigService implements BannerConfigServiceInterface
                 'settings' => $this->settingsService->get('cookie-consent.settings_text', __('cookie-consent::cookie_consent.frontend.settings')),
                 'save' => $this->settingsService->get('cookie-consent.save_settings_text', __('cookie-consent::cookie_consent.frontend.save_preferences')),
                 'privacyLink' => $this->settingsService->get('cookie-consent.privacy_policy_link_text', __('cookie-consent::cookie_consent.frontend.privacy_policy')),
-                'privacyUrl' => $this->settingsService->get('cookie-consent.privacy_policy_url', '/politica-de-privacidad'),
+                'privacyUrl' => $this->privacyPolicy->get(),
                 'required' => __('cookie-consent::cookie_consent.frontend.required_category'),
                 'showCookies' => __('cookie-consent::cookie_consent.frontend.show_cookies'),
                 'cookieColumn' => __('cookie-consent::cookie_consent.frontend.cookie_column'),

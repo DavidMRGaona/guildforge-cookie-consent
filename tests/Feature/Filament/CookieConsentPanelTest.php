@@ -517,6 +517,9 @@ final class CookieConsentPanelTest extends ModuleTestCase
         $settings->set('cookie-consent.privacy_policy_url', 'https://old.example/privacy');
         $settings->set('cookie-consent.show_reject_all', '1');
         $settings->set('cookie-consent.config_version', '7');
+        // Its link is only drawn while the page is published
+        $settings->set('legal_privacy_content', '<p>Política</p>');
+        $settings->set('legal_privacy_published', '1');
 
         Livewire::test(CookieConsentSettings::class)
             ->fillForm([

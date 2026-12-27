@@ -145,6 +145,20 @@ describe('CookieBanner themes', () => {
     });
 });
 
+describe('CookieBanner and the privacy policy', () => {
+    beforeEach(() => {
+        localStorage.clear();
+    });
+
+    it('links it where the site says, and not at all without an address', () => {
+        expect(mountBanner(config({})).find(`a[href="${texts.privacyUrl}"]`).exists()).toBe(true);
+
+        const wrapper = mountBanner(config({ texts: { ...texts, privacyUrl: '' } }));
+        expect(wrapper.text()).toContain(texts.title);
+        expect(wrapper.text()).not.toContain(texts.privacyLink);
+    });
+});
+
 describe('CookieBanner and Google Tag Manager', () => {
     const categories: CookieCategory[] = [
         category('necessary', true),
