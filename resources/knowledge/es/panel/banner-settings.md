@@ -32,7 +32,7 @@ Los cambios se ven en la siguiente página que cargue cada visitante. Guardar lo
 
 - **Título del banner** y **Descripción del banner**: lo que lee el visitante.
 - **Texto "Aceptar todas"**, **Texto "Rechazar todas"**, **Texto "Configurar"** y **Texto "Guardar preferencias"**: los nombres de los botones. El de **Configurar** es también el título de la ventana de preferencias.
-- **Texto del enlace a la política de privacidad** y **URL de la política de privacidad**: una página de este sitio que empiece por `/`, como `/politica-de-privacidad`, o una dirección completa que empiece por `https://`. Si dejas la dirección vacía, no sale el enlace.
+- **Texto del enlace a la política de privacidad** y **URL de la política de privacidad**: una página de este sitio que empiece por `/`, como `/politica-de-privacidad`, o una dirección completa que empiece por `https://`. Si dejas la dirección vacía, no sale el enlace. Tampoco sale mientras sea una página legal de este sitio sin publicar: vuelve solo al publicarla.
 
 El resto de textos de la ventana de preferencias, como **Obligatoria** o **Ver cookies**, no se cambian aquí.
 

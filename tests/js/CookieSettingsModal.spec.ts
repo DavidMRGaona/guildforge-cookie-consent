@@ -102,6 +102,19 @@ async function mountExpanded(cookies: Cookie[]): Promise<VueWrapper> {
 }
 
 describe('CookieSettingsModal', () => {
+    it('does not link the privacy policy without an address', () => {
+        const wrapper = mount(CookieSettingsModal, {
+            props: {
+                categories: [category([])],
+                config: { ...config, texts: { ...texts, privacyUrl: '' } },
+            },
+            global: { stubs: { teleport: true } },
+        });
+
+        expect(wrapper.text()).toContain(texts.save);
+        expect(wrapper.text()).not.toContain(texts.privacyLink);
+    });
+
     it('shows what each cookie is for under its name', async () => {
         const wrapper = await mountExpanded([
             cookie({

@@ -43,7 +43,7 @@ Si {{site_name}} no ha cambiado las categorías que vienen por defecto, son **Co
 - Puedes cambiar tu elección cuando quieras desde **Preferencias de cookies** (mira la guía "Cambiar tu elección de cookies").
 - Las cookies de {{site_name}} de las categorías que no aceptas se borran de tu navegador.
 
-En el aviso y en la ventana de preferencias tienes el enlace a la política de privacidad.
+Si la política de privacidad de {{site_name}} está publicada, tienes su enlace en el aviso y en la ventana de preferencias.
 
 ## Si algo no sale bien
 
