@@ -193,7 +193,7 @@ return [
         'save_settings_text' => '"Save preferences" text',
         'privacy_policy_link_text' => 'Privacy policy link text',
         'privacy_policy_url' => 'Privacy policy URL',
-        'privacy_policy_url_help' => 'A page of this site (for example, /privacy-policy) or a full address starting with https://',
+        'privacy_policy_url_help' => 'A page of this site (for example, /privacy-policy) or a full address starting with https://. The link does not show while it is a legal page of this site that is not published.',
         'privacy_policy_url_invalid' => 'Enter a path starting with / or an address starting with http:// or https://.',
 
         'behavior' => 'Behavior',

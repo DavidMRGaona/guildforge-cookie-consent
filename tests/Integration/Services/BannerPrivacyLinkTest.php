@@ -8,6 +8,7 @@ use App\Application\Services\LegalPageServiceInterface;
 use App\Application\Services\SettingsServiceInterface;
 use Illuminate\Support\Facades\Log;
 use Mockery;
+use Mockery\MockInterface;
 use Modules\CookieConsent\Application\Services\BannerConfigServiceInterface;
 use PHPUnit\Framework\Attributes\TestWith;
 use RuntimeException;
@@ -34,6 +35,7 @@ final class BannerPrivacyLinkTest extends ModuleTestCase
     #[TestWith(['/politica-de-privacidad'])]
     #[TestWith(['/politica-de-privacidad/?desde=banner#datos'])]
     #[TestWith(['https://www.example.org/politica-de-privacidad'])]
+    #[TestWith(['https://example.org/politica-de-privacidad'])]
     public function test_the_link_goes_and_comes_back_with_the_page(?string $url): void
     {
         $settings = app(SettingsServiceInterface::class);
@@ -51,6 +53,7 @@ final class BannerPrivacyLinkTest extends ModuleTestCase
     }
 
     #[TestWith(['https://www.example.com/politica-de-privacidad'])]
+    #[TestWith(['https://wwwexample.org/politica-de-privacidad'])]
     #[TestWith(['/nosotros'])]
     #[TestWith([''])]
     public function test_any_other_address_stays(string $url): void
@@ -78,9 +81,53 @@ final class BannerPrivacyLinkTest extends ModuleTestCase
             ->once();
     }
 
+    /**
+     * Each page builds the banner's settings several times
+     */
+    public function test_which_pages_are_published_is_asked_once_per_request(): void
+    {
+        $legalPages = $this->legalPagesWithThePolicy();
+
+        // The module writes its scripts into the answer, so the page is read from the HTML
+        $this->get('/')->assertOk()->assertSee('"privacyUrl":"\/politica-de-privacidad"', false);
+        $legalPages->shouldHaveReceived('getPublishedTitles')->once();
+
+        $this->app->forgetScopedInstances();
+        $this->get('/')->assertOk();
+        $legalPages->shouldHaveReceived('getPublishedTitles')->twice();
+    }
+
+    /**
+     * The registry of declared cookies lives as long as a queue worker, and holds the banner's settings
+     */
+    public function test_whoever_outlives_the_request_does_not_keep_the_answer(): void
+    {
+        $settings = app(SettingsServiceInterface::class);
+        $settings->set('legal_privacy_content', '<p>Política</p>');
+        $settings->set('legal_privacy_published', '1');
+        $banner = app(BannerConfigServiceInterface::class);
+        $this->assertSame('/politica-de-privacidad', $banner->getBannerConfig()->texts['privacyUrl']);
+
+        $settings->set('legal_privacy_published', '0');
+        $this->app->forgetScopedInstances();
+
+        $this->assertSame('', $banner->getBannerConfig()->texts['privacyUrl']);
+    }
+
+    private function legalPagesWithThePolicy(): LegalPageServiceInterface&MockInterface
+    {
+        $legalPages = Mockery::spy(LegalPageServiceInterface::class);
+        $legalPages->allows('isValidSlug')->andReturnUsing(static fn (string $slug): bool => $slug === 'politica-de-privacidad');
+        $legalPages->allows('getPublishedTitles')->andReturn(['politica-de-privacidad' => 'Política de privacidad']);
+        $this->app->instance(LegalPageServiceInterface::class, $legalPages);
+
+        return $legalPages;
+    }
+
     private function address(): string
     {
-        $this->app->forgetInstance(BannerConfigServiceInterface::class);
+        // As the next request reads it
+        $this->app->forgetScopedInstances();
 
         return app(BannerConfigServiceInterface::class)->getBannerConfig()->texts['privacyUrl'];
     }

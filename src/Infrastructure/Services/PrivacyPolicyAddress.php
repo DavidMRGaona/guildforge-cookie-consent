@@ -13,19 +13,32 @@ use Throwable;
 /**
  * Where the banner links the privacy policy. Empty, which leaves the link out, while the address is a
  * legal page of the site that nobody has published, or when that cannot be checked: it would be a 404.
+ *
+ * Every page builds the banner's settings several times, and which pages are published is read from the
+ * settings of each one: worked out once per address and request. Bound scoped, so whoever outlives the
+ * request asks the container for it each time and never keeps it.
  */
-final readonly class PrivacyPolicyAddress
+final class PrivacyPolicyAddress
 {
     private const string DEFAULT = '/politica-de-privacidad';
 
+    /** @var array<string, string> What to link, by the address in the settings */
+    private array $links = [];
+
     public function __construct(
-        private SettingsServiceInterface $settings,
-        private LegalPageServiceInterface $legalPages,
+        private readonly SettingsServiceInterface $settings,
+        private readonly LegalPageServiceInterface $legalPages,
     ) {}
 
     public function get(): string
     {
         $url = (string) $this->settings->get('cookie-consent.privacy_policy_url', self::DEFAULT);
+
+        return $this->links[$url] ??= $this->linkFor($url);
+    }
+
+    private function linkFor(string $url): string
+    {
         $page = $this->pageOfTheSite($url);
 
         if ($page === null || ! $this->legalPages->isValidSlug($page)) {
@@ -53,15 +66,20 @@ final readonly class PrivacyPolicyAddress
         }
 
         $hosts = array_map(
-            static fn (string $address): string => strtolower((string) parse_url($address, PHP_URL_HOST)),
+            fn (string $address): string => $this->withoutWww((string) parse_url($address, PHP_URL_HOST)),
             [(string) config('app.url'), url('/')],
         );
 
-        if (isset($parts['host']) && ! in_array(strtolower($parts['host']), $hosts, true)) {
+        if (isset($parts['host']) && ! in_array($this->withoutWww($parts['host']), $hosts, true)) {
             return null;
         }
 
         return trim(rawurldecode($parts['path']), '/');
+    }
+
+    private function withoutWww(string $host): string
+    {
+        return (string) preg_replace('/\Awww\./', '', strtolower($host));
     }
 
     /**

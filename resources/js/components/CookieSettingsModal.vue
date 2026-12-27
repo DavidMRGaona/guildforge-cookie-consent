@@ -313,7 +313,7 @@ function close(): void {
                     >
                         {{ config.texts.privacyLink }}
                     </a>
-                    <div class="flex gap-2">
+                    <div class="ml-auto flex gap-2">
                         <button
                             type="button"
                             class="px-4 py-2 text-sm font-medium bg-muted text-base-primary border border-base-muted hover:border-base-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary-500 focus-visible:ring-offset-surface"

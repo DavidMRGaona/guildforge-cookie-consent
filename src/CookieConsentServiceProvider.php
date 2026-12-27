@@ -61,6 +61,7 @@ use Modules\CookieConsent\Infrastructure\Services\BannerConfigService;
 use Modules\CookieConsent\Infrastructure\Services\ConsentModeService;
 use Modules\CookieConsent\Infrastructure\Services\ConsentService;
 use Modules\CookieConsent\Infrastructure\Services\DeclaredCookieSynchronizer;
+use Modules\CookieConsent\Infrastructure\Services\PrivacyPolicyAddress;
 use Modules\CookieConsent\Infrastructure\Services\ScriptInjectorService;
 use Modules\CookieConsent\Infrastructure\Services\VisibleCategoriesService;
 use Modules\CookieConsent\Listeners\IncrementConfigVersionOnChange;
@@ -115,6 +116,7 @@ final class CookieConsentServiceProvider extends ModuleServiceProvider
         // Bind service interfaces to implementations
         $this->app->bind(ConsentServiceInterface::class, ConsentService::class);
         $this->app->bind(BannerConfigServiceInterface::class, BannerConfigService::class);
+        $this->app->scoped(PrivacyPolicyAddress::class);
         $this->app->bind(ConsentModeServiceInterface::class, ConsentModeService::class);
         $this->app->bind(ScriptInjectorServiceInterface::class, ScriptInjectorService::class);
         $this->app->bind(VisibleCategoriesServiceInterface::class, VisibleCategoriesService::class);
